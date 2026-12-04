@@ -1,11 +1,12 @@
-/* Agora v1 – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
+/* Agora v1b – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
   const G = window.GRAFIK;
   let PAKETE = [], STAND = null, VIEW = 'start', THEMA = null, RUNDE = null, AUFGABE = null, ENDE = null;
   let weiterTimer = 0, zeitTimer = 0, zeitStart = 0, beantwortet = false, IMPORT = null, toastTimer = 0;
-  const T = { autoWeiterMs: 700 };
+  let tastenWert = '', gedreht = false, tonHinweisGezeigt = false, tonProblem = false, audioCtx = null, rauschen = null;
+  const T = { autoWeiterMs: 700, flipMs: 220, festeMs: null, tonStartMs: 2000 };
 
   function esc(s) { return String(s == null ? '' : s).replace(/\u00df/g, 'ss').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function paketVon(id) { return PAKETE.find(p => p.id === id); }
@@ -39,12 +40,33 @@
     VIEW = v;
     document.querySelectorAll('.screen[data-view]').forEach(el => el.classList.toggle('aktiv', el.dataset.view === v));
     const seite = { start: 'start', thema: 'thema', lernen: (AUFGABE && AUFGABE.art === 'kaertchen') ? 'karte' : 'auswahl', abschluss: 'abschluss', meister: 'meister' }[v];
+    if (v !== 'lernen') klangStopp();
     const app = $('app'), tast = app.classList.contains('tastatur'), eng = app.classList.contains('eng');
     app.className = 'phone page-' + seite + (tast ? ' tastatur' : '') + (eng ? ' eng' : '');
     $('halle').innerHTML = v === 'start' ? G.saeulenhalle : '';
     layoutZuruecksetzen();
   }
+  function themaMitFaelligen() {
+    const now = Agora.jetzt();
+    let best = null, n = -1;
+    for (const p of PAKETE) { const f = Agora.faelligHeute(Agora.themaStand(STAND, p), now); if (f > n) { n = f; best = p; } }
+    if (n > 0) return best;
+    return PAKETE.find(p => { const ts = Agora.themaStand(STAND, p); return Agora.begonnen(ts) && Agora.aktuellesLevel(ts, p); }) || PAKETE[0];
+  }
+  function maleHeute() {
+    const now = Agora.jetzt();
+    const summe = PAKETE.reduce((a, p) => a + Agora.faelligHeute(Agora.themaStand(STAND, p), now), 0);
+    const t = Agora.tagesInfo(STAND, now);
+    const anteil = Math.min(1, t.heute / t.ziel);
+    const serie = t.serie === 1 ? '1 Tag in Folge' : `${t.serie} Tage in Folge`;
+    $('heute').innerHTML = `<div class="tile heute" role="button" tabindex="0" data-testid="kachel-heute">
+      <div class="icon heute-zahl" data-testid="heute-faellig">${summe}</div>
+      <div class="body"><h2>Heute fällig</h2>
+        <div class="ziel"><div class="ziel-balken"><i style="width:${(anteil * 100).toFixed(1)}%"></i></div><span data-testid="tagesziel">${Math.min(t.heute, t.ziel)} / ${t.ziel}</span></div>
+        <div class="meta"><span data-testid="serie">${t.erreicht ? 'Tagesziel erreicht · ' : 'Tagesziel · '}Serie: ${serie}</span></div></div></div>`;
+  }
   function maleStart() {
+    maleHeute();
     const now = Agora.jetzt();
     $('themen').innerHTML = PAKETE.map(p => {
       const ts = Agora.themaStand(STAND, p);
@@ -87,13 +109,14 @@
   /* «Level» in der Leiste = Inhalts-Level wie auf der Themenseite (nicht die Leiter-Stufe 0/1/2).
      Der Helm bedeutet nur die zeitgesteuerte Form, nicht das Level «Spartaner-Modus». */
   function leisteTitel(p, runde) {
-    const l = runde.level != null ? p.levels.find(x => x.nr === runde.level) : null;
+    let l = runde.level != null ? p.levels.find(x => x.nr === runde.level) : null;
+    // Spartaner-Runde ohne aktuelles Level (alle Inhaltsstufen bestanden): Nummer der Spartaner-Stufe des Themas
+    if (!l && runde.typ === 'spartaner') l = p.levels.find(x => x.typ === 'spartaner') || { nr: p.levels.length + 1, label: 'Spartaner-Modus' };
     if (l) {
       const name = l.el ? `<span class="el">${esc(l.label)}</span>` : esc(l.label);
       return `Level ${l.nr} · ${name}`;
     }
     if (runde.typ === 'wiederholen') return 'Wiederholen';
-    if (runde.typ === 'spartaner') return 'Spartaner-Modus';
     return esc(p.titel);
   }
   function stopTimer() { clearTimeout(weiterTimer); weiterTimer = 0; clearTimeout(zeitTimer); zeitTimer = 0; const zb = $('zeitbalken').firstElementChild; zb.style.transition = 'none'; }
@@ -106,7 +129,7 @@
     const p = THEMA, n = RUNDE.idx + 1, m = RUNDE.items.length;
     const zeit = AUFGABE.zeit;
     $('wo').innerHTML = (zeit ? G.helm : '') + `<span data-testid="leiste-titel">${leisteTitel(p, RUNDE)}</span>`;
-    $('zaehler').textContent = `${n} von ${m}`;
+    $('zaehler').textContent = `${n} von ${m}` + punkteStand();
     $('balken').style.width = (n / m * 100).toFixed(3) + '%';
     $('zeitbalken').hidden = !zeit;
     document.querySelector('[data-view="lernen"]').classList.toggle('spartaner', !!zeit);
@@ -116,6 +139,11 @@
     ({ kaertchen: maleKaertchen, pruefen: malePruefen, paare: malePaare, reihenfolge: maleReihenfolge, lueckentext: maleLuecken, gruppieren: maleGruppieren })[AUFGABE.art](f);
     zeigeView('lernen');
     if (zeit) starteZeit();
+  }
+  function punkteStand() { return THEMA && THEMA.punkte && RUNDE ? ` · ${RUNDE.punkte || 0} P` : ''; }
+  function punkteText(info) {
+    if (!info || info.punkte == null) return '';
+    return ` <span class="punkte" data-testid="punkte-plus">+${info.punkte}${info.bonus ? ' · Serie +' + info.bonus : ''}</span>`;
   }
   function aktion(html) { return `<div class="aktion" id="aktion">${html || ''}</div>`; }
   function weiterKnopf(text) { $('aktion').classList.remove('leer'); $('aktion').innerHTML = `<button class="btn-primary" type="button" id="btnNaechste" data-testid="weiter">${text || 'Weiter'}</button>`; $('btnNaechste').addEventListener('click', naechste); }
@@ -127,23 +155,54 @@
     clearTimeout(zeitTimer); zeitTimer = 0;
     const zb = $('zeitbalken').firstElementChild; const r = zb.getBoundingClientRect(), pr = zb.parentElement.getBoundingClientRect();
     zb.style.transition = 'none'; if (pr.width) zb.style.transform = `scaleX(${(r.width / pr.width).toFixed(3)})`;
-    const info = Agora.antworte(STAND, THEMA, RUNDE, ergebnis, Agora.jetzt());
+    const vorher = Agora.tagesInfo(STAND, Agora.jetzt());
+    const a = AUFGABE, ms = typeof T.festeMs === 'number' ? T.festeMs : (a && a.t0 ? Date.now() - a.t0 : null);
+    const info = Agora.antworte(STAND, THEMA, RUNDE, ergebnis, Agora.jetzt(), { ms, fest: a && a.fest });
     speichern();
-    $('zaehler').textContent = `${Math.min(RUNDE.idx, RUNDE.items.length)} von ${RUNDE.items.length}`;
+    const nachher = Agora.tagesInfo(STAND, Agora.jetzt());
+    if (!vorher.erreicht && nachher.erreicht) toast(`Tagesziel erreicht · Serie: ${nachher.serie} ${nachher.serie === 1 ? 'Tag' : 'Tage'}`);
+    $('zaehler').textContent = `${Math.min(RUNDE.idx, RUNDE.items.length)} von ${RUNDE.items.length}` + punkteStand();
     return info;
   }
 
-  function glyphKlasse(p) { return p.art === 'zeichen' ? 'el' : p.art === 'buchstaben' ? 'text' : 'zahl'; }
+  function glyphKlasse(p) { return p.art === 'zeichen' ? 'el' : p.art === 'buchstaben' ? 'text' : p.art === 'funk' ? 'zahl funk' : 'zahl'; }
+  /* Kaertchen: zuerst nur Vorderseite, Tippen dreht um, erst dann Bewertung (Massstab 12.2) */
   function maleKaertchen(f) {
     const k = AUFGABE.karte, p = THEMA;
-    let mitte, name, zeile = '';
-    if (p.art === 'zeichen') { mitte = `<p class="glyph-lambda ref">${esc(k.klein)}</p>`; name = k.name; zeile = `<p class="gross-zeile">${esc(k.gross)} ${esc(k.klein)}${k.endform ? ' ' + esc(k.endform) : ''}</p>`; }
-    else if (p.art === 'buchstaben') { mitte = `<p class="glyph-lambda ref" style="font-family:Cinzel,serif;font-weight:600">${esc(k.zeichen)}</p>`; name = k.name; zeile = `<p class="gross-zeile"><button class="back-row" type="button" data-testid="anhoeren" id="btnAnhoerenK" style="margin:0 auto">Anhören</button></p>`; }
-    else { mitte = `<p class="glyph-lambda ref" style="font-family:Cinzel,serif;font-weight:600">×${k.reihe}</p>`; name = null; zeile = `<p class="reveal-name klein">${Array.from({ length: k.bis - k.von + 1 }, (_, i) => `${k.reihe} × ${k.von + i} = ${k.reihe * (k.von + i)}`).slice(0, 5).join('<br>')}${k.bis - k.von >= 5 ? '<br>…' : ''}</p>`; }
-    f.innerHTML = `<div class="card-stage"><div class="stone-card" data-testid="kaertchen"><div class="edge"></div>${mitte}${name ? `<p class="reveal-name">${esc(name)}</p>` : ''}${zeile}</div></div>
-      <div class="grade"><button class="no" type="button" data-note="falsch" data-testid="nicht-gewusst">Nicht gewusst</button><button class="mid" type="button" data-note="fast" data-testid="fast">Fast</button><button class="yes" type="button" data-note="richtig" data-testid="gewusst">Gewusst</button></div>`;
-    f.querySelectorAll('.grade button').forEach(b => b.addEventListener('click', () => { if (antworte(b.dataset.note)) zeigeAufgabe(); }));
-    const ah = $('btnAnhoerenK'); if (ah) ah.addEventListener('click', () => sprich(k.sprich || k.name, p.stimme));
+    let vorne, hinten;
+    if (p.art === 'zeichen') {
+      vorne = `<p class="glyph-lambda vorne-glyph">${esc(k.klein)}</p>`;
+      hinten = `<p class="glyph-lambda ref">${esc(k.klein)}</p><p class="reveal-name" data-testid="rueckseite-name">${esc(k.name)}</p><p class="gross-zeile">${esc(k.gross)} ${esc(k.klein)}${k.endform ? ' ' + esc(k.endform) : ''}</p>`;
+    } else {
+      vorne = `<p class="glyph-lambda vorne-glyph cinzel">${esc(k.zeichen)}</p>`;
+      hinten = `<p class="glyph-lambda ref cinzel">${esc(k.zeichen)}</p><p class="reveal-name" data-testid="rueckseite-name">${esc(k.name)}</p><p class="gross-zeile"><button class="back-row" type="button" data-testid="anhoeren" id="btnAnhoerenK" style="margin:0 auto">Anhören</button></p>`;
+    }
+    gedreht = false;
+    f.innerHTML = `<div class="card-stage"><div class="stone-card flip" role="button" tabindex="0" aria-label="Karte umdrehen" data-testid="kaertchen" data-seite="vorne"><div class="edge"></div><div class="flip-inhalt" id="flipInhalt">${vorne}<p class="tipp-hinweis" data-testid="tipp-hinweis">Tippen zum Umdrehen</p></div></div></div>
+      <div class="grade verdeckt" id="grade" data-testid="grade"><button class="no" type="button" data-note="falsch" data-testid="nicht-gewusst">Nicht gewusst</button><button class="mid" type="button" data-note="fast" data-testid="fast">Fast</button><button class="yes" type="button" data-note="richtig" data-testid="gewusst">Gewusst</button></div>`;
+    const karte = f.querySelector('.stone-card.flip');
+    const zeigeHinten = () => {
+      const inh = karte.querySelector('.flip-inhalt'); if (!inh || !karte.isConnected) return;
+      inh.innerHTML = hinten; karte.dataset.seite = 'hinten'; karte.setAttribute('aria-label', 'Rückseite: ' + k.name);
+      const ah = $('btnAnhoerenK'); if (ah) ah.addEventListener('click', ev => { ev.stopPropagation(); sprich(k.sprich || k.name, p.stimme); });
+    };
+    const drehe = () => {
+      if (gedreht) return; gedreht = true;
+      const ruhig = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ms = ruhig ? 0 : T.flipMs;
+      $('grade').classList.remove('verdeckt');
+      if (ms <= 0) { zeigeHinten(); return; }
+      karte.style.transition = `transform ${ms}ms ease-in`; karte.style.transform = 'perspective(900px) rotateY(90deg)';
+      setTimeout(() => {
+        zeigeHinten();
+        karte.style.transition = 'none'; karte.style.transform = 'perspective(900px) rotateY(-90deg)'; void karte.offsetWidth;
+        karte.style.transition = `transform ${ms}ms ease-out`; karte.style.transform = 'perspective(900px) rotateY(0deg)';
+        setTimeout(() => { karte.style.transition = ''; karte.style.transform = ''; }, ms + 30);
+      }, ms);
+    };
+    karte.addEventListener('click', drehe);
+    karte.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); drehe(); } });
+    f.querySelectorAll('.grade button').forEach(b => b.addEventListener('click', () => { if (!gedreht) return; if (antworte(b.dataset.note)) zeigeAufgabe(); }));
   }
   function promptHtml(a, chip) {
     let frage = esc(a.frage);
@@ -152,31 +211,70 @@
   }
   function chipHtml(a) { return a.anzeige == null ? '' : `<div class="lambda-chip ${glyphKlasse(THEMA) === 'el' ? '' : glyphKlasse(THEMA)}" data-testid="chip">${esc(a.anzeige)}</div>`; }
   const LAUTSPRECHER = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 17h7l9-7v24l-9-7H8z" fill="#0E7AC4"/><path d="M29 15c3 2 4.5 4.5 4.5 7s-1.5 5-4.5 7M33 10c5 3.5 7 7.5 7 12s-2 8.5-7 12" fill="none" stroke="#1DA3FB" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const LOESCHEN = '<svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M8 1h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L1 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.5l7 7M19 5.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const HOER_FORMEN = ['hoeren', 'hoerenWahl', 'zahlHoeren', 'textHoeren', 'spruch'];
+  function tonHinweisHtml() {
+    const zeigen = !tonHinweisGezeigt || tonProblem;
+    if (!zeigen) return '';
+    tonHinweisGezeigt = true;
+    return `<p class="ton-hinweis${tonProblem ? ' stark' : ''}" id="tonHinweis" data-testid="ton-hinweis">Kein Ton? Lautlos-Schalter prüfen</p>`;
+  }
+  function hoerKnopf(a) { return `<button class="lambda-chip hoeren" type="button" id="btnHoeren" data-testid="hoeren">${LAUTSPRECHER}Anhören</button>`; }
+  function abspielen(a) {
+    sprich(a.sprich, THEMA.stimme, { rate: a.rate, klang: a.klang, ende: () => { if (AUFGABE === a && !a.gehoert) { a.gehoert = true; a.t0 = Date.now(); } } });
+  }
   function malePruefen(f) {
-    const a = AUFGABE;
-    if (a.form === 'auswahl' || a.form === 'hoeren' || a.form === 'zeichen') {
+    const a = AUFGABE; a.t0 = Date.now();
+    const hoeren = HOER_FORMEN.includes(a.form);
+    if (a.form === 'auswahl' || a.form === 'hoeren' || a.form === 'zeichen' || a.form === 'lesen' || a.form === 'hoerenWahl') {
       let chip = chipHtml(a);
-      if (a.form === 'hoeren') chip = `<button class="lambda-chip hoeren" type="button" id="btnHoeren" data-testid="hoeren">${LAUTSPRECHER}Anhören</button>`;
+      if (hoeren) chip = hoerKnopf(a) + tonHinweisHtml();
       if (a.form === 'zeichen') chip = '';
       const el = a.optionenEl || (THEMA.art === 'zeichen' && a.richtung !== 'vor');
-      f.innerHTML = promptHtml(a, chip) + `<div class="choices${a.form === 'zeichen' ? ' sechs' : ''}" data-testid="optionen">` +
-        a.optionen.map((o, i) => `<button class="choice${el ? ' el' : ''}" type="button" data-i="${i}" data-wert="${esc(o)}">${esc(o)}</button>`).join('') + '</div>' + aktion() ;
+      const lang = a.lang ? ' lang' : '';
+      f.innerHTML = promptHtml(a, chip) + `<div class="choices${a.form === 'zeichen' ? ' sechs' : ''}${lang}" data-testid="optionen">` +
+        a.optionen.map((o, i) => `<button class="choice${el ? ' el' : ''}" type="button" data-i="${i}" data-wert="${esc(o)}">${esc(o)}</button>`).join('') + '</div>' + aktion();
       $('aktion').classList.add('leer');
       f.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => waehle(b)));
-      if (a.form === 'hoeren') { $('btnHoeren').addEventListener('click', () => sprich(a.sprich, THEMA.stimme)); setTimeout(() => { if (AUFGABE === a) sprich(a.sprich, THEMA.stimme); }, 250); }
+      if (hoeren) { $('btnHoeren').addEventListener('click', () => abspielen(a)); setTimeout(() => { if (AUFGABE === a) abspielen(a); }, 250); }
       return;
     }
-    // eintippen / rechnen
-    const zahl = a.form === 'rechnen';
-    f.innerHTML = promptHtml(a, chipHtml(a)) + `<div class="antwort-karte" data-testid="antwort-karte">
-        <label for="eingabe">${zahl ? 'Ergebnis' : 'Antwort'}</label>
-        <input class="feld" id="eingabe" data-testid="eingabe" ${zahl ? 'inputmode="numeric" pattern="[0-9]*" type="text"' : 'type="text" inputmode="text"'} autocomplete="off" autocorrect="off" autocapitalize="${zahl ? 'off' : 'words'}" spellcheck="false" enterkeyhint="done">
-        <p class="rueckmeldung" id="rueck" data-testid="rueckmeldung"></p></div><div class="luft"></div>` +
-      aktion(`<button class="btn-primary" type="button" id="btnPruefen" data-testid="pruefen">Prüfen</button>`);
-    const inp = $('eingabe');
+    // eintippen / rechnen / Funk (Ziffernfeld oder Kennzeichen tippen)
+    const feld = a.form === 'rechnen' || !!a.tastenfeld;
+    let chip = chipHtml(a);
+    if (hoeren) {
+      chip = hoerKnopf(a);
+      if (a.form === 'spruch' && (a.mitlesen || !window.speechSynthesis)) chip += `<p class="spruch-text" data-testid="spruch-text">${esc(a.spruchMaske)}</p>`;
+      chip += tonHinweisHtml();
+    }
+    if (feld) {
+      tastenWert = '';
+      const tasten = ['1', '2', '3', '4', '5', '6', '7', '8', '9', a.tastenfeld && a.tastenfeld.dezimal ? '.' : '', '0', 'loeschen'];
+      f.innerHTML = promptHtml(a, chip) + `<div class="antwort-karte zahlfeld" data-testid="antwort-karte">
+          <div class="feld anzeige" id="eingabe" data-testid="eingabe" role="status" aria-label="Eingabe"></div>
+          <p class="rueckmeldung" id="rueck" data-testid="rueckmeldung"></p></div>
+        <div class="ziffernfeld" data-testid="ziffernfeld">${tasten.map(t => t === '' ? '<span></span>' : `<button class="taste${t === 'loeschen' ? ' loeschen' : ''}" type="button" data-taste="${t}" data-testid="taste-${t === '.' ? 'punkt' : t}" aria-label="${t === 'loeschen' ? 'Löschen' : t === '.' ? 'Dezimalpunkt' : t}">${t === 'loeschen' ? LOESCHEN : t}</button>`).join('')}</div>` +
+        aktion(`<button class="btn-primary" type="button" id="btnPruefen" data-testid="pruefen">Prüfen</button>`);
+      f.querySelectorAll('.taste').forEach(b => b.addEventListener('click', () => taste(b.dataset.taste)));
+    } else {
+      f.innerHTML = promptHtml(a, chip) + `<div class="antwort-karte" data-testid="antwort-karte">
+          <label for="eingabe">${a.textfeld ? 'Kennzeichen' : 'Antwort'}</label>
+          <input class="feld" id="eingabe" data-testid="eingabe" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="${a.textfeld ? 'characters' : 'words'}" spellcheck="false" enterkeyhint="done"${a.textfeld ? ' placeholder="HB-…"' : ''}>
+          <p class="rueckmeldung" id="rueck" data-testid="rueckmeldung"></p></div><div class="luft"></div>` +
+        aktion(`<button class="btn-primary" type="button" id="btnPruefen" data-testid="pruefen">Prüfen</button>`);
+      const inp = $('eingabe');
+      inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (beantwortet) naechste(); else pruefeEingabe(); } });
+      if (window.matchMedia && matchMedia('(hover: hover)').matches) setTimeout(() => { if (AUFGABE === a && !beantwortet) inp.focus({ preventScroll: true }); }, 30);
+    }
     $('btnPruefen').addEventListener('click', pruefeEingabe);
-    inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (beantwortet) naechste(); else pruefeEingabe(); } });
-    if (window.matchMedia && matchMedia('(hover: hover)').matches) setTimeout(() => { if (AUFGABE === a && !beantwortet) inp.focus({ preventScroll: true }); }, 30);
+    if (hoeren) { $('btnHoeren').addEventListener('click', () => abspielen(a)); setTimeout(() => { if (AUFGABE === a) abspielen(a); }, 250); }
+  }
+  function taste(t) {
+    if (beantwortet || !AUFGABE || !$('eingabe') || $('eingabe').tagName === 'INPUT') return;
+    if (t === 'loeschen') tastenWert = tastenWert.slice(0, -1);
+    else if (t === '.') { if (!tastenWert.includes('.') && tastenWert.length) tastenWert += '.'; }
+    else if (tastenWert.length < 8) tastenWert += t;
+    $('eingabe').textContent = tastenWert;
   }
   function waehle(b) {
     if (beantwortet) return;
@@ -189,19 +287,20 @@
   }
   function pruefeEingabe() {
     if (beantwortet) return;
-    const a = AUFGABE, inp = $('eingabe'), wert = inp.value;
-    if (!wert.trim() && !a.zeitAbgelaufen) { inp.focus(); return; }
-    const erg = a.form === 'rechnen' ? Agora.vergleicheZahl(wert, a.loesung) : Agora.vergleiche(wert, a.karte, THEMA);
+    const a = AUFGABE, inp = $('eingabe'), istFeld = inp.tagName !== 'INPUT', wert = istFeld ? tastenWert : inp.value;
+    if (!wert.trim() && !a.zeitAbgelaufen) { if (istFeld) ruettel(inp); else inp.focus(); return; }
+    const erg = a.vergleich ? Agora.vergleicheFunk(wert, a) : a.form === 'rechnen' ? Agora.vergleicheZahl(wert, a.loesung) : Agora.vergleiche(wert, a.karte, THEMA);
     zeigeEingabeErgebnis(erg, false);
   }
   function zeigeEingabeErgebnis(erg, zeitAus) {
     const a = AUFGABE, inp = $('eingabe');
-    if (!antworte(erg)) return;
-    inp.readOnly = true; inp.classList.add(erg);
+    const info = antworte(erg); if (!info) return;
+    if (inp.tagName === 'INPUT') inp.readOnly = true; inp.classList.add(erg);
     const r = $('rueck');
-    if (erg === 'richtig') { r.className = 'rueckmeldung gut'; r.innerHTML = 'Richtig.'; }
+    if (erg === 'richtig') { r.className = 'rueckmeldung gut'; r.innerHTML = 'Richtig.' + punkteText(info); }
     else if (erg === 'fast') { r.className = 'rueckmeldung fast'; r.innerHTML = `Fast. Richtig geschrieben: <b>${esc(a.loesungText)}</b>`; }
     else { r.className = 'rueckmeldung schlecht'; r.innerHTML = (zeitAus ? 'Zeit abgelaufen. ' : '') + `Richtig ist: <b>${esc(a.loesungText)}</b>`; }
+    if (a.spruch) r.innerHTML += `<span class="gesendet" data-testid="gesendet">${esc(a.spruch)}</span>`;
     if (erg === 'richtig') { $('btnPruefen').textContent = 'Weiter'; $('btnPruefen').onclick = naechste; autoWeiter(); }
     else weiterKnopf();
   }
@@ -314,11 +413,15 @@
       else if (!ts.meister) { const offen = Agora.einheiten(p).filter(x => !(ts.karten[x.key] && ts.karten[x.key].zeitOk)).length; lead = 'Spartaner-Runde geschafft.'; unter = `Noch ${offen} ${offen === 1 ? 'Karte' : 'Karten'} bis zum Meister.`; }
       else lead = 'Wiederholung geschafft.';
     } else { h1 = 'Noch nicht geschafft'; leer = true; lead = `${Math.round(e.quote * 100)} % richtig, ${Math.round(Agora.BESTANDEN_AB * 100)} % braucht es.`; }
+    let punkte = '';
+    if (e.punkte != null) punkte = `<p class="punkte-zeile${e.rekordNeu ? ' neu' : ''}" data-testid="punkte">${e.rekordNeu ? `Neuer Rekord: ${e.punkte} Punkte` : `${e.punkte} Punkte · Rekord ${e.rekord}`}</p>`;
     $('finale').innerHTML = `<div class="wreath-wrap${leer ? ' leer' : ''}">${G.kranzSaeule}</div><h1 data-testid="abschluss-titel">${esc(h1)}</h1><p class="lead${unter ? ' zwei' : ''}">${esc(lead)}</p>${unter ? `<p class="unter">${esc(unter)}</p>` : ''}
-      <div class="stats"><div class="stat good"><span class="n" data-testid="stat-gewusst">${e.stats.gewusst}</span><span class="l">Gewusst</span></div><div class="stat mid"><span class="n" data-testid="stat-fast">${e.stats.fast}</span><span class="l">Fast</span></div><div class="stat again"><span class="n" data-testid="stat-nochmals">${e.stats.nochmals}</span><span class="l">Nochmals</span></div></div>`;
-    $('abschlussKnoepfe').innerHTML = (e.art === 'nicht' ? '<button class="btn-primary" type="button" id="btnNochmals" data-testid="nochmals" style="margin-bottom:10px">Nochmals</button>' : '') +
-      '<button class="btn-ghost" type="button" data-zur-agora data-testid="zur-agora">Zur Agora</button>';
-    const n = $('btnNochmals'); if (n) n.addEventListener('click', starteRunde);
+      <div class="stats"><div class="stat good"><span class="n" data-testid="stat-gewusst">${e.stats.gewusst}</span><span class="l">Gewusst</span></div><div class="stat mid"><span class="n" data-testid="stat-fast">${e.stats.fast}</span><span class="l">Fast</span></div><div class="stat again"><span class="n" data-testid="stat-nochmals">${e.stats.nochmals}</span><span class="l">Nochmals</span></div></div>${punkte}`;
+    const weiterText = e.art === 'nicht' ? 'Nochmals' : e.naechstesLevel ? 'Nächstes Level' : 'Nächste Runde';
+    const weiterId = e.art === 'nicht' ? 'nochmals' : 'naechstes-level';
+    $('abschlussKnoepfe').innerHTML = `<div class="abschluss-knoepfe"><button class="btn-primary" type="button" id="btnAbschlussWeiter" data-testid="${weiterId}">${weiterText}</button>` +
+      '<button class="btn-ghost" type="button" data-zur-agora data-testid="zur-agora">Zur Agora</button></div>';
+    $('btnAbschlussWeiter').addEventListener('click', starteRunde);
     zeigeView('abschluss');
     void runde;
   }
@@ -335,18 +438,47 @@
     for (const l of langs) { const v = vs.find(x => x.lang && x.lang.replace('_', '-').toLowerCase() === l.toLowerCase()) || vs.find(x => x.lang && x.lang.toLowerCase().startsWith(l.toLowerCase())); if (v) return v; }
     return null;
   }
-  function sprich(text, langs) {
-    langs = langs || ['de-CH', 'de-DE', 'de'];
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { toast('Diese Stimme gibt es auf diesem Gerät nicht.'); return false; }
+  /* Funk-Klang: speechSynthesis laesst sich nicht durch WebAudio leiten. Darum laeuft parallel
+     ein bandbegrenztes Rauschen (300–3400 Hz); die Stimme selbst bleibt ungefiltert (Massstab 12.5). */
+  function klangStart(dauerMs) {
+    klangStopp();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume().catch(() => {});
+      const n = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const hp = audioCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300;
+      const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
+      const g = audioCtx.createGain(); g.gain.value = 0.05;
+      src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+      src.start();
+      rauschen = { src, timer: setTimeout(klangStopp, Math.min(15000, dauerMs + 900)) };
+      window.__rauschen = (window.__rauschen || 0) + 1;
+      return true;
+    } catch (e) { return false; }
+  }
+  function klangStopp() { if (!rauschen) return; clearTimeout(rauschen.timer); try { rauschen.src.stop(); } catch (e) {} rauschen = null; }
+  function tonHinweisStark() { tonProblem = true; const h = $('tonHinweis'); if (h) h.classList.add('stark'); else { const k = $('btnHoeren'); if (k) k.insertAdjacentHTML('afterend', '<p class="ton-hinweis stark" id="tonHinweis" data-testid="ton-hinweis">Kein Ton? Lautlos-Schalter prüfen</p>'); } }
+  function sprich(text, langs, opt) {
+    langs = langs || ['de-CH', 'de-DE', 'de']; opt = opt || {};
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { tonHinweisStark(); toast('Diese Stimme gibt es auf diesem Gerät nicht.'); return false; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       const v = stimmeWaehlen(langs);
       u.lang = v ? v.lang : langs[0]; if (v) u.voice = v;
-      u.rate = 0.9;
+      u.rate = opt.rate || 0.9;
+      let gestartet = false;
+      const pruef = setTimeout(() => { if (!gestartet) tonHinweisStark(); }, T.tonStartMs);
+      u.onstart = () => { gestartet = true; clearTimeout(pruef); };
+      u.onend = () => { gestartet = true; clearTimeout(pruef); klangStopp(); if (opt.ende) opt.ende(); };
+      u.onerror = () => { clearTimeout(pruef); klangStopp(); tonHinweisStark(); if (opt.ende) opt.ende(); };
+      if (opt.klang) klangStart(String(text).length * 75 / (opt.rate || 1));
       speechSynthesis.speak(u);
       return true;
-    } catch (e) { toast('Die Stimme konnte nicht abgespielt werden.'); return false; }
+    } catch (e) { tonHinweisStark(); toast('Die Stimme konnte nicht abgespielt werden.'); return false; }
   }
 
   /* ---------- Sicherung ---------- */
@@ -372,7 +504,7 @@
   }
   function importErsetzen() {
     if (!IMPORT) return;
-    STAND = IMPORT.stand; IMPORT = null; speichern();
+    STAND = Agora.migriere(IMPORT.stand); IMPORT = null; speichern();
     $('bestaetigen').hidden = true; zurAgora(); toast('Lernstand ersetzt.');
   }
   function importAbbrechen() { IMPORT = null; $('bestaetigen').hidden = true; toast('Nichts geändert.'); }
@@ -414,6 +546,19 @@
   function bind() {
     $('themen').addEventListener('click', ev => { const t = ev.target.closest('[data-thema]'); if (t) oeffneThema(t.dataset.thema); });
     $('themen').addEventListener('keydown', ev => { const t = ev.target.closest('[data-thema]'); if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); oeffneThema(t.dataset.thema); } });
+    const heuteOeffnen = () => { const p = themaMitFaelligen(); if (p) oeffneThema(p.id); };
+    $('heute').addEventListener('click', ev => { if (ev.target.closest('[data-testid=kachel-heute]')) heuteOeffnen(); });
+    $('heute').addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); heuteOeffnen(); } });
+    $('btnQuellen').addEventListener('click', () => { $('menu').hidden = true; $('quellen').hidden = false; });
+    $('btnQuellenZu').addEventListener('click', () => { $('quellen').hidden = true; });
+    $('quellen').addEventListener('click', ev => { if (ev.target === $('quellen')) $('quellen').hidden = true; });
+    document.addEventListener('keydown', ev => {
+      if (VIEW !== 'lernen' || !AUFGABE || !document.querySelector('.ziffernfeld')) return;
+      if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); taste(ev.key); }
+      else if ((ev.key === '.' || ev.key === ',') && document.querySelector('[data-taste="."]')) { ev.preventDefault(); taste('.'); }
+      else if (ev.key === 'Backspace') { ev.preventDefault(); taste('loeschen'); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); if (beantwortet) naechste(); else pruefeEingabe(); }
+    });
     $('btnZurueck').addEventListener('click', zurAgora);
     $('btnWeiter').addEventListener('click', starteRunde);
     $('btnRundeZu').addEventListener('click', () => { stopTimer(); RUNDE = null; AUFGABE = null; maleThema(); zeigeView('thema'); });
@@ -455,12 +600,18 @@
     beantwortet: () => beantwortet,
     ende: () => ENDE,
     pakete: () => PAKETE.map(p => p.id),
+    paket: (id) => JSON.parse(JSON.stringify(PAKETE.find(p => p.id === id))),
     setzeUhr: ms => Agora.setzeUhrVersatz(ms),
     saat: n => Agora.setzeSaat(n),
     zeitAus: () => { clearTimeout(zeitTimer); zeitAbgelaufen(); },
     zeitStopp: () => { clearTimeout(zeitTimer); zeitTimer = 0; },
     weiter: () => naechste(),
     neuLaden: () => { STAND = AgoraSpeicher.laden(); zurAgora(); },
+    gedreht: () => gedreht,
+    taste: t => taste(t),
+    tastenWert: () => tastenWert,
+    tonHinweis: () => ({ gezeigt: tonHinweisGezeigt, problem: tonProblem }),
+    heute: () => Agora.tagesInfo(STAND, Agora.jetzt()),
     oeffne: id => oeffneThema(id),
     rundeStarten: id => { if (id) THEMA = paketVon(id); starteRunde(); },
     sprich,

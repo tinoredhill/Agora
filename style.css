@@ -982,3 +982,104 @@ button.gruppe { min-height: 116px; padding: 10px 8px; border-radius: 14px; backg
 .phone.tastatur.eng .progress { padding: 6px 12px 8px; }
 .phone.tastatur.eng .antwort-karte { padding: 10px 12px; }
 .phone.tastatur.eng .antwort-karte label { display: none; }
+
+/* =========================================================
+   Agora v1b – Ergänzungen (Massstab Nachtrag 12)
+   ========================================================= */
+/* 7 Unterkante: App füllt immer bis zum Rand; html/body tragen denselben Grund (kein weisser Streifen) */
+html, body {
+  min-height: 100%;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 88% 100%, rgba(201, 189, 168, 0.22), transparent 50%),
+    var(--marmor);
+}
+.phone { position: fixed; top: 0; bottom: 0; left: 0; right: 0; height: auto; min-height: 100%; }
+.phone.tastatur { bottom: auto; min-height: 0; height: var(--app-h, 100dvh); }
+@media (min-width: 500px) { html, body { background: var(--sand); } .phone { left: calc(50% - 215px); right: auto; width: 430px; } }
+
+/* 9 Oberkante: keine Unschärfe, deckend marmor inkl. Safe-Area */
+.frost-top {
+  height: max(var(--safe-top), env(safe-area-inset-top, 0px));
+  background: var(--marmor);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  -webkit-mask-image: none; mask-image: none;
+  z-index: 25;
+}
+.statusleiste { background: var(--marmor); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.progress { background: #FBF9F5; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(201, 189, 168, 0.45); }
+.theme-head { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Start: Kachel «Heute fällig» */
+.heute-wrap { flex: 0 0 auto; margin-bottom: 10px; }
+.heute-wrap .tile { height: 84px; cursor: pointer; border-left: 3px solid var(--aegean); }
+.heute-wrap .tile:active { transform: translateZ(0) scale(0.985); }
+.tile .icon.heute-zahl { background: rgba(29, 163, 251, 0.16); color: var(--aegean-deep); font-family: Inter, "Noto Sans", sans-serif; font-weight: 650; font-size: 22px; font-variant-numeric: tabular-nums; }
+.heute-wrap .ziel { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; font-size: 12px; font-weight: 600; color: var(--basalt-soft); font-variant-numeric: tabular-nums; }
+.ziel-balken { flex: 1; height: 5px; border-radius: 3px; background: var(--sand-deep); overflow: hidden; }
+.ziel-balken i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #D4B566); border-radius: 3px; }
+.themes .tile { flex: 0 0 100px; height: 100px; }
+.tile.terra .icon { background: rgba(192, 96, 58, 0.18); color: var(--terra); }
+.tile.terra { border-left: 3px solid var(--terra); }
+
+/* 2 Karten mit Umdrehen */
+.stone-card.flip { cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.stone-card.flip:focus-visible { box-shadow: 0 0 0 2px var(--aegean); }
+.flip-inhalt { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+.glyph-lambda.vorne-glyph { font-size: 168px; line-height: 0.95; }
+.glyph-lambda.cinzel { font-family: Cinzel, serif; font-weight: 600; }
+.glyph-lambda.vorne-glyph.cinzel { font-size: 140px; }
+.tipp-hinweis { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-size: 13px; font-weight: 500; letter-spacing: 0.02em; color: var(--basalt-soft); }
+.grade { position: relative; }
+.grade.verdeckt button { visibility: hidden; }
+.grade.verdeckt::after { content: 'Erst umdrehen, dann bewerten'; position: absolute; inset: 4px 0 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: var(--basalt-soft); border: 1px dashed var(--stone-line); border-radius: 12px; }
+
+/* Ziffernfeld (Einmaleins, Funk) */
+.antwort-karte.zahlfeld { margin-top: 10px; padding: 10px 12px; }
+.feld.anzeige { display: flex; align-items: center; justify-content: center; font-size: 26px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; min-height: 52px; background: rgba(255,255,255,0.86); }
+.feld.anzeige:empty::before { content: ' '; white-space: pre; }
+.feld.anzeige.ruettel { animation: ruettel .32s ease; }
+.zahlfeld .rueckmeldung { margin-top: 8px; min-height: 18px; }
+.ziffernfeld { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(40px, 54px); gap: 8px; padding: 10px 0 0; min-height: 0; align-content: end; }
+.ziffernfeld .taste { border-radius: 12px; border: 1px solid rgba(255,255,255,0.7); background: rgba(255, 252, 247, 0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 3px 8px rgba(46,47,51,0.05); font-size: 22px; font-weight: 600; color: var(--basalt); font-variant-numeric: tabular-nums; }
+.ziffernfeld .taste:active { background: rgba(29,163,251,0.14); }
+.ziffernfeld .taste.loeschen { font-size: 20px; color: var(--basalt-soft); }
+.punkte { color: var(--gold); font-weight: 650; }
+.gesendet { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--basalt-soft); }
+
+/* Funk */
+.lambda-chip.zahl.funk { font-size: 34px; padding: 0 20px; min-width: 140px; height: 96px; }
+.choices.lang { grid-template-columns: 1fr; grid-auto-rows: minmax(56px, auto); gap: 10px; padding-top: 16px; }
+.choices.lang .choice { font-size: 15px; line-height: 1.3; padding: 8px 14px; }
+.spruch-text { margin: 6px 6px 0; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--basalt-soft); }
+.ton-hinweis { margin: 4px 0 0; font-size: 12px; font-weight: 500; color: var(--basalt-soft); opacity: 0.85; }
+.ton-hinweis.stark { color: #8A3A22; opacity: 1; font-weight: 600; }
+.lambda-chip.hoeren { height: 96px; width: 120px; }
+
+/* Abschluss */
+.abschluss-knoepfe { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.punkte-zeile { margin: 14px 0 0; font-size: 14px; font-weight: 600; color: var(--basalt-soft); font-variant-numeric: tabular-nums; }
+.punkte-zeile.neu { color: #7A6424; }
+
+/* Quellen */
+.quellen-liste { margin: 0 2px 6px; padding-left: 16px; font-size: 12.5px; line-height: 1.45; color: var(--basalt); }
+.quellen-liste li { margin-bottom: 4px; }
+.quellen-liste b { font-weight: 650; }
+@media (max-height: 700px) {
+  .themes .tile { flex-basis: 88px; height: 88px; }
+  .heute-wrap .tile { height: 74px; }
+  .glyph-lambda.vorne-glyph { font-size: 132px; }
+  .glyph-lambda.vorne-glyph.cinzel { font-size: 112px; }
+  .ziffernfeld { grid-auto-rows: minmax(36px, 46px); gap: 7px; }
+  .lambda-chip.zahl.funk, .lambda-chip.hoeren { height: 80px; }
+}
+/* Tastatur offen auf kleinem Bildschirm (Funk-Kennzeichen): Hinweise ausblenden, Frage einzeilig */
+.phone.tastatur.eng .ton-hinweis { display: none; }
+.phone.tastatur.eng #aufgabe[data-form="textHoeren"] .prompt .ask { font-size: 17px; }
+/* Hör-Knopf bei offener Tastatur: kompakt statt Grossschrift; auf kleinem Bildschirm als schmale Zeile */
+.phone.tastatur .lambda-chip.hoeren { font-size: 13px; width: 120px; height: 64px; }
+.phone.tastatur .lambda-chip.hoeren svg { width: 30px; height: 30px; }
+.phone.tastatur.eng .lambda-chip.hoeren { display: flex; flex-direction: row; gap: 8px; width: auto; min-width: 0; height: 36px; padding: 0 14px; margin: 2px auto 0; }
+.phone.tastatur.eng .lambda-chip.hoeren svg { width: 20px; height: 20px; }
+.phone.tastatur.eng #aufgabe[data-form="textHoeren"] .lambda-chip.hoeren { height: 28px; margin: 0 auto; }
+.phone.tastatur.eng #aufgabe[data-form="textHoeren"] #eingabe { height: 40px; min-height: 40px; font-size: 18px; }

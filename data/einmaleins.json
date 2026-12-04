@@ -21,7 +21,7 @@
   "vor": {
    "leiter": [
     [
-     "auswahl"
+     "rechnen"
     ],
     [
      "rechnen"
@@ -31,15 +31,11 @@
     ]
    ],
    "frage": {
-    "auswahl": "Wie viel ist {aufgabe}?",
     "rechnen": "Wie viel ist {aufgabe}?"
    }
   }
  },
- "extras": [
-  "paare",
-  "reihenfolge"
- ],
+ "extras": [],
  "levels": [
   {
    "nr": 1,
@@ -218,5 +214,11 @@
    "bis": 10,
    "name": "9er-Reihe (6–10)"
   }
+ ],
+ "ohneKaertchen": true,
+ "proNeu": 3,
+ "punkte": [
+  2000,
+  4000
  ]
 }

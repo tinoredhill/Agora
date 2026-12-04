@@ -7,7 +7,9 @@
   const ALTE_MAX = 6, ALTE_MIN = 2;                // alte Karten je Level-Runde
   const NACHHOLEN_ABSTAND = 3, NACHHOLEN_MAX = 2;   // Bremse: wieder nach 3 Aufgaben, hoechstens 2-mal
   const SPARTANER_RUNDE = 12;
-  const STAND_VERSION = 1;
+  const STAND_VERSION = 2;
+  const TAGESZIEL = 20;                            // beantwortete Aufgaben je Tag (alle Themen)
+  const PUNKTE_SCHWELLEN = [2000, 4000];           // ms: unter 2 s = 3, unter 4 s = 2, sonst 1
 
   /* ---------- Zufall (im Test fest) ---------- */
   let saat = (Date.now() >>> 0) || 1;
@@ -47,7 +49,7 @@
   /* liefert 'richtig' | 'fast' | 'falsch' */
   function vergleiche(eingabe, karte, paket) {
     const e = normalisiere(eingabe); if (!e) return 'falsch';
-    if (paket.art === 'generator') return 'falsch';
+    if (paket.art === 'generator' || paket.art === 'funk') return 'falsch';
     const ziel = [karte.name].concat(karte.auch || []).map(normalisiere);
     if (ziel.includes(e)) return 'richtig';
     // Name einer anderen Karte ist falsch, nie «fast»
@@ -79,7 +81,31 @@
   }
 
   /* ---------- Stand ---------- */
-  function neuerStand() { return { version: STAND_VERSION, themen: {} }; }
+  function neuerStand() { return { version: STAND_VERSION, themen: {}, tag: { verlauf: {} } }; }
+  /* v1/v1a -> v1b: nur ergaenzen, nie bestehende Schluessel umdeuten oder umbenennen */
+  function migriere(s) {
+    if (!s || typeof s !== 'object' || !s.themen || typeof s.themen !== 'object') return neuerStand();
+    if (!s.version || s.version < 2) s.version = STAND_VERSION;
+    if (!s.tag || typeof s.tag !== 'object') s.tag = { verlauf: {} };
+    if (!s.tag.verlauf || typeof s.tag.verlauf !== 'object') s.tag.verlauf = {};
+    return s;
+  }
+  /* ---------- Tagesziel und Serie ---------- */
+  function datumKey(t) { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function zaehleTag(stand, now) {
+    migriere(stand); const v = stand.tag.verlauf, k = datumKey(now);
+    v[k] = (v[k] || 0) + 1;
+    const ks = Object.keys(v).sort(); while (ks.length > 400) delete v[ks.shift()];
+  }
+  function tagesInfo(stand, now) {
+    now = now || jetzt();
+    const v = (stand.tag && stand.tag.verlauf) || {}, ziel = TAGESZIEL;
+    const heute = v[datumKey(now)] || 0;
+    let serie = 0, d = new Date(tagStart(now)); d.setHours(12);
+    if (heute < ziel) d.setDate(d.getDate() - 1);
+    while ((v[datumKey(d.getTime())] || 0) >= ziel) { serie++; d.setDate(d.getDate() - 1); }
+    return { heute, ziel, erreicht: heute >= ziel, serie };
+  }
   function themaStand(stand, paket) {
     if (!stand.themen[paket.id]) stand.themen[paket.id] = { bestanden: [], karten: {}, runden: 0, meister: false, meisterGezeigt: false };
     return stand.themen[paket.id];
@@ -107,11 +133,17 @@
     const rest = alle.filter(e => !faellig.includes(e)).sort((a, b) => (ts.karten[a.key].fach - ts.karten[b.key].fach) || (ts.karten[a.key].faellig - ts.karten[b.key].faellig));
     return faellig.concat(rest.slice(0, min - faellig.length));
   }
-  function verteile(neue, alte) {
-    // Kaertchen und erste Auswahl leicht versetzt: K1 K2 A1 K3 A2 ... An; alte gleichmaessig dazwischen
+  function verteile(neue, alte, paket) {
     const folge = [];
-    neue.forEach((e, i) => { folge.push({ art: 'kaertchen', key: e.key, neu: true }); if (i > 0) folge.push({ art: 'pruefen', key: neue[i - 1].key, neu: true }); });
-    if (neue.length) folge.push({ art: 'pruefen', key: neue[neue.length - 1].key, neu: true });
+    if (paket && paket.ohneKaertchen) {
+      // ohne Kaertchen (Einmaleins, Funk): jede neue Karte proNeu-mal, reihum
+      const n = paket.proNeu || 2;
+      for (let r = 0; r < n; r++) neue.forEach(e => folge.push({ art: 'pruefen', key: e.key, neu: true }));
+    } else {
+      // Kaertchen und erste Auswahl leicht versetzt: K1 K2 A1 K3 A2 ... An; alte gleichmaessig dazwischen
+      neue.forEach((e, i) => { folge.push({ art: 'kaertchen', key: e.key, neu: true }); if (i > 0) folge.push({ art: 'pruefen', key: neue[i - 1].key, neu: true }); });
+      if (neue.length) folge.push({ art: 'pruefen', key: neue[neue.length - 1].key, neu: true });
+    }
     if (!alte.length) return folge;
     const out = []; const schritt = Math.max(1, Math.floor((folge.length + alte.length) / (alte.length + 1)));
     let a = 0;
@@ -156,11 +188,11 @@
     } else { // wiederholen
       alte = mische(alteWaehlen(ts, paket, new Set(), now, 12, 8));
     }
-    const items = verteile(neue, alte);
+    const items = verteile(neue, alte, paket);
     const keys = [...new Set(neue.concat(alte).map(e => e.key))];
     extrasAnhaengen(items, paket, ts, keys);
     return { paket: paket.id, level: level ? level.nr : null, typ, items, idx: 0, neue: neue.map(e => e.key),
-             antworten: [], nachgeholt: {}, stats: { gewusst: 0, fast: 0, nochmals: 0 }, start: now };
+             antworten: [], nachgeholt: {}, stats: { gewusst: 0, fast: 0, nochmals: 0 }, start: now, punkte: 0, serie: 0, besteSerie: 0 };
   }
 
   /* ---------- Aufgabe zu einem Eintrag ---------- */
@@ -168,7 +200,7 @@
   function formVon(paket, ts, item) {
     const e = einheit(paket, item.key); const c = ts.karten[item.key];
     const stufe = stufeVon(ts, item);
-    const varianten = paket.richtungen[e.richtung].leiter[stufe];
+    const varianten = (e.karte.leiter || paket.richtungen[e.richtung].leiter)[stufe];
     const n = c ? (c.richtig + c.falsch) : 0;
     return { form: varianten[n % varianten.length], stufe, zeit: stufe === 2 };
   }
@@ -194,13 +226,14 @@
     const e = einheit(paket, item.key); const k = e.karte; const r = paket.richtungen[e.richtung];
     if (item.art === 'kaertchen') return { art: 'kaertchen', karte: k, richtung: e.richtung, neu: !!item.neu };
     const f = formVon(paket, ts, item);
-    const a = { art: 'pruefen', form: f.form, stufe: f.stufe, zeit: f.zeit, zeitSek: paket.zeitSek || 10, karte: k, richtung: e.richtung, key: item.key };
+    const a = { art: 'pruefen', form: f.form, stufe: f.stufe, zeit: f.zeit, zeitSek: k.zeitSek || paket.zeitSek || 10, karte: k, richtung: e.richtung, key: item.key };
     if (paket.art === 'generator') {
-      const g = gen(k); a.loesung = g.loesung; a.anzeige = g.text; a.frage = r.frage[f.form].replace('{aufgabe}', g.text);
+      const g = item.fest && item.fest.text ? item.fest : gen(k); a.fest = { a: g.a, b: g.b, loesung: g.loesung, text: g.text }; a.loesung = g.loesung; a.anzeige = g.text; a.frage = r.frage[f.form].replace('{aufgabe}', g.text);
       if (f.form === 'auswahl') a.optionen = mische([g.loesung].concat(zahlAblenker(k.reihe, g.a === k.reihe ? g.b : g.a, g.loesung))).map(String);
       a.loesungText = String(g.loesung);
       return a;
     }
+    if (paket.art === 'funk') return funkAufgabe(paket, k, f, a, item);
     if (paket.art === 'zeichen') {
       const gross = zufall() < 0.5; a.gross = gross;
       const z = gross ? k.gross : k.klein;
@@ -218,10 +251,167 @@
     }
     // Buchstaben (Fliegeralphabet)
     a.anzeige = k.zeichen; a.frage = r.frage[f.form].replace('{z}', k.zeichen); a.loesungText = k.name;
-    if (f.form === 'auswahl') a.optionen = mische([k.name].concat(andereKarten(paket, k, 3).map(x => x.name)));
+    if (f.form === 'auswahl') a.optionen = mische([k.name].concat(k.ablenker && k.ablenker.length >= 3 ? mische(k.ablenker).slice(0, 3) : andereKarten(paket, k, 3).map(x => x.name)));
     if (f.form === 'hoeren') { a.anzeige = null; a.sprich = k.sprich || k.name; a.loesungText = k.zeichen; a.optionen = mische([k.zeichen].concat(andereKarten(paket, k, 3).map(x => x.zeichen))); }
     return a;
   }
+
+  /* ---------- Funk (Fundstellen: vorarbeit/MASSSTAB.md 12, Menue «Quellen») ---------- */
+  const ICAO = ['Alfa', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel', 'India', 'Juliett', 'Kilo', 'Lima', 'Mike',
+    'November', 'Oscar', 'Papa', 'Quebec', 'Romeo', 'Sierra', 'Tango', 'Uniform', 'Victor', 'Whiskey', 'X-ray', 'Yankee', 'Zulu'];  // Annex 10 Vol II Fig. 5-1
+  const ZW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];                                    // 5.2.1.4.1 Beispiele
+  const AUSSPRACHE = ['ZE-RO', 'WUN', 'TOO', 'TREE', 'FOW-er', 'FIFE', 'SIX', 'SEV-en', 'AIT', 'NIN-er'];                         // 5.2.1.4.3.1
+  const WERT_NAME = { fl: 'Flugfläche', alt: 'Höhe (ft)', qnh: 'QNH', hdg: 'Kurs', rwy: 'Piste', frq: 'Frequenz', sqk: 'Squawk' };
+  const WERT_FRAGE = { fl: 'Welche Flugfläche?', alt: 'Welche Höhe in Fuss?', qnh: 'Welches QNH?', hdg: 'Welcher Kurs?', rwy: 'Welche Piste?', frq: 'Welche Frequenz?', sqk: 'Welcher Squawk?' };
+  function ziffern(str) { return String(str).split('').map(c => c === '.' ? 'decimal' : ZW[+c]).join(' '); }
+  /* Stimme: tree / fife / niner (Annaeherung an TREE, FIFE, NIN-er); Anzeige bleibt three / five / nine */
+  function sprechText(t) { return String(t).replace(/\bthree\b/g, 'tree').replace(/\bfive\b/g, 'fife').replace(/\bnine\b/g, 'niner'); }
+  function frqText(v) { // v als String 'xxx.yyy'; 5.2.1.7.3.4.3: sechs Stellen, ausser 5. und 6. Stelle null -> vier
+    const [g, d] = v.split('.'); return ziffern(d.slice(1) === '00' ? g + '.' + d[0] : g + '.' + d);
+  }
+  function pad(n, l) { return String(n).padStart(l, '0'); }
+  /* Funkform eines Werts (ohne Rufzeichen) */
+  function funkForm(art, v) {
+    if (art === 'fl') return 'flight level ' + (v % 100 === 0 ? ZW[v / 100] + ' hundred' : ziffern(v));         // 5.2.1.4.1.2
+    if (art === 'alt') { const t = Math.floor(v / 1000), h = (v % 1000) / 100; return [t ? ziffern(t) + ' thousand' : '', h ? ZW[h] + ' hundred' : ''].filter(Boolean).join(' ') + ' feet'; } // 5.2.1.4.1.5
+    if (art === 'qnh') return 'QNH ' + (v === 1000 ? 'one thousand' : ziffern(v));                                  // 5.2.1.4.1.3
+    if (art === 'hdg') return 'heading ' + ziffern(pad(v, 3));                                                      // 5.2.1.4.1.1
+    if (art === 'rwy') return 'runway ' + ziffern(pad(v, 2));                                                       // 5.2.1.4.1.1
+    if (art === 'frq') return frqText(v);                                                                           // 5.2.1.4.1.7, 5.2.1.7.3.4.3
+    if (art === 'sqk') return 'squawk ' + (v % 1000 === 0 ? ZW[v / 1000] + ' thousand' : ziffern(pad(v, 4)));       // 5.2.1.4.1.4
+    throw new Error('Wertart ' + art);
+  }
+  function wertAnzeige(art, v) { return { fl: 'FL ' + v, alt: v + ' ft', qnh: 'QNH ' + v, hdg: 'Kurs ' + pad(v, 3), rwy: 'Piste ' + pad(v, 2), frq: String(v), sqk: 'Squawk ' + pad(v, 4) }[art]; }
+  function wertLoesung(art, v) { return art === 'frq' ? String(v) : art === 'hdg' ? pad(v, 3) : art === 'rwy' ? pad(v, 2) : art === 'sqk' ? pad(v, 4) : String(v); }
+  /* Alltags-Englisch (nicht ICAO) als plausibler Ablenker */
+  const EINER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const ZEHNER = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  function zahlwort(n) {
+    if (n < 20) return EINER[n];
+    if (n < 100) return ZEHNER[Math.floor(n / 10)] + (n % 10 ? '-' + EINER[n % 10] : '');
+    if (n < 1000) return EINER[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + zahlwort(n % 100) : '');
+    return zahlwort(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + zahlwort(n % 1000) : '');
+  }
+  function paarweise(n) { const s = String(n); if (s.length !== 4) return zahlwort(n); const v = zahlwort(+s.slice(0, 2)); return s.slice(2) === '00' ? v + ' hundred' : v + ' ' + (s[2] === '0' ? 'oh ' + EINER[+s[3]] : zahlwort(+s.slice(2))); }
+  function alltag(art, v) {
+    if (art === 'fl') return 'flight level ' + zahlwort(v);
+    if (art === 'alt') return (v % 1000 && v > 1000 ? zahlwort(Math.floor(v / 100)) + ' hundred' : zahlwort(v)) + ' feet';
+    if (art === 'qnh') return 'QNH ' + paarweise(v);
+    if (art === 'hdg') return 'heading ' + zahlwort(v);
+    if (art === 'rwy') return 'runway ' + zahlwort(v);
+    if (art === 'frq') { const [g, d] = v.split('.'); return d.slice(1) === '00' ? ziffern(g + '.' + d) : zahlwort(+g) + ' decimal ' + ziffern(d); }
+    if (art === 'sqk') return 'squawk ' + paarweise(pad(v, 4));
+  }
+  function frqAus(khz) { return (Math.floor(khz / 1000)) + '.' + pad(khz % 1000, 3); }
+  function frqKhz(v) { const [g, d] = v.split('.'); return +g * 1000 + +d; }
+  function wertGen(art) {
+    if (art === 'fl') return zufall() < 0.2 ? eines([100, 200, 300]) : zahl(4, 39) * 10;
+    if (art === 'alt') return zufall() < 0.6 ? zahl(3, 24) * 500 : zahl(15, 125) * 100;
+    if (art === 'qnh') return zufall() < 0.1 ? 1000 : zahl(985, 1035);
+    if (art === 'hdg') return zahl(1, 36) * 10;
+    if (art === 'rwy') return zahl(1, 36);
+    if (art === 'frq') { const block = zahl(118000 / 25, 136975 / 25) * 25; return frqAus(block + (zufall() < 0.5 ? 0 : eines([5, 10, 15]))); } // gueltige Kanalnamen 25 / 8,33 kHz
+    if (art === 'sqk') { let v; do { v = zufall() < 0.12 ? zahl(1, 7) * 1000 : +[0, 0, 0, 0].map(() => zahl(0, 7)).join(''); } while ([7500, 7600, 7700].includes(v) || v === 0); return v; }
+  }
+  function wertNachbarn(art, v) {
+    let k;
+    if (art === 'fl') k = v % 100 === 0 ? [v - 100, v + 100, v + 10, v - 10] : [v + 10, v - 10, v + 20, v - 20, v + 100];
+    else if (art === 'alt') k = [v + 500, v - 500, v + 1000, v - 100, v + 100];
+    else if (art === 'qnh') k = [v + 1, v - 1, v + 2, v - 2, v + 10];
+    else if (art === 'hdg') k = [v + 10, v - 10, v + 20, v - 20, (v + 180) % 360 || 360].map(x => x > 360 ? x - 360 : x <= 0 ? x + 360 : x);
+    else if (art === 'rwy') k = [v + 1, v - 1, (v + 18 - 1) % 36 + 1, v + 2].map(x => x > 36 ? x - 36 : x <= 0 ? x + 36 : x);
+    else if (art === 'frq') { const f = frqKhz(v); k = [f + 25, f - 25, f + 100, f - 100, f + 1000].filter(x => x >= 118000 && x <= 136990).map(frqAus); }
+    else if (art === 'sqk') { const s = pad(v, 4); k = [0, 1, 2, 3].map(i => { const d = (+s[i] + 1 + zahl(0, 5)) % 8; return +(s.slice(0, i) + d + s.slice(i + 1)); }).filter(x => ![7500, 7600, 7700, 0].includes(x)); }
+    if (art === 'fl') k = k.filter(x => x >= 10 && x <= 450);
+    if (art === 'alt') k = k.filter(x => x >= 500);
+    return [...new Set(k.filter(x => x !== v))];
+  }
+  function kennzeichenGen() { return [0, 1, 2].map(() => String.fromCharCode(65 + zahl(0, 25))).join(''); }
+  function buchstabiere(z) { return z.split('').map(c => ICAO[c.charCodeAt(0) - 65]).join(' '); }
+  function rufzeichen(z) { return 'Hotel Bravo ' + buchstabiere(z); }
+  function kennzeichenVarianten(z) {
+    const out = new Set();
+    let n = 0;
+    while (out.size < 3 && n++ < 60) {
+      const i = zahl(0, 2); const s = z.split('');
+      if (zufall() < 0.3 && s[1] !== s[2]) { [s[1], s[2]] = [s[2], s[1]]; }
+      else { let c; do { c = String.fromCharCode(65 + zahl(0, 25)); } while (c === s[i]); s[i] = c; }
+      const v = s.join(''); if (v !== z) out.add(v);
+    }
+    return [...out];
+  }
+  function mk(m, art, v) { return m === art ? '···' : v; }
+  /* Funksprueche (Doc 9432 3.3.3.1, 2.8.3.6, 2.8.3.7, 6.2.1, 4.7; SERA AMC1 SERA.14001 App. 1) */
+  const VORLAGEN = {
+    steigen: { werte: ['fl', 'sqk'], text: w => `climb to ${funkForm('fl', w.fl)}, ${funkForm('sqk', w.sqk)}`, kurz: (w, m) => `climb to FL ${mk(m, 'fl', w.fl)}, squawk ${mk(m, 'sqk', pad(w.sqk, 4))}` },
+    sinken: { werte: ['alt', 'qnh'], text: w => `descend to ${funkForm('alt', w.alt)}, ${funkForm('qnh', w.qnh)}`, kurz: (w, m) => `descend to ${mk(m, 'alt', w.alt)} feet, QNH ${mk(m, 'qnh', w.qnh)}` },
+    kurs: { werte: ['hdg', 'frq'], text: w => `turn ${w.seite} ${funkForm('hdg', w.hdg)}, contact Tower ${funkForm('frq', w.frq)}`, kurz: (w, m) => `turn ${w.seite} heading ${mk(m, 'hdg', pad(w.hdg, 3))}, contact Tower ${mk(m, 'frq', w.frq)}` },
+    landen: { werte: ['rwy'], text: w => `${funkForm('rwy', w.rwy)}, cleared to land`, kurz: (w, m) => `runway ${mk(m, 'rwy', pad(w.rwy, 2))}, cleared to land` },
+  };
+  function vergleicheFunk(eingabe, a) {
+    const e = String(eingabe == null ? '' : eingabe).trim().replace(/[\s'’]/g, '');
+    if (a.vergleich === 'kennzeichen') { const n = normalisiere(e); return n === a.kennzeichen.toLowerCase() || n === 'hb' + a.kennzeichen.toLowerCase() ? 'richtig' : 'falsch'; }
+    if (a.wertArt === 'frq') { const x = e.replace(',', '.'); if (!/^\d{3}(\.\d{1,3})?$/.test(x)) return 'falsch'; return Math.round(parseFloat(x) * 1000) === frqKhz(a.loesungText) ? 'richtig' : 'falsch'; }
+    if (!/^\d+$/.test(e)) return 'falsch';
+    if (a.wertArt === 'sqk') return e.length <= 4 && pad(e, 4) === a.loesungText ? 'richtig' : 'falsch';
+    if (a.wertArt === 'ziffer') return e === a.loesungText ? 'richtig' : 'falsch';
+    return Number(e) === Number(a.loesungText) ? 'richtig' : 'falsch';
+  }
+  function funkGen(k) {
+    if (k.typ === 'ziffer') return { wert: k.wert };
+    if (k.typ === 'hb-lesen' || k.typ === 'hb-hoeren') { const z = kennzeichenGen(); return { kennzeichen: z, varianten: kennzeichenVarianten(z) }; }
+    if (k.typ === 'wert') { const v = wertGen(k.wert); return { wert: v, nachbarn: mische(wertNachbarn(k.wert, v)).slice(0, 3) }; }
+    if (k.typ === 'spruch') {
+      const vl = VORLAGEN[k.vorlage], w = { seite: zufall() < 0.5 ? 'left' : 'right' };
+      vl.werte.forEach(x => { w[x] = wertGen(x); });
+      return { kennzeichen: kennzeichenGen(), werte: w, frage: eines(vl.werte) };
+    }
+    throw new Error('Funk-Typ ' + k.typ);
+  }
+  function funkAufgabe(paket, k, f, a, item) {
+    const g = item.fest && item.fest.funk ? item.fest : Object.assign({ funk: true }, funkGen(k));
+    a.fest = g; a.anzeige = null; a.rate = k.rate ? (f.stufe >= 1 ? k.rate[1] : k.rate[0]) : 0.9; a.klang = !!k.klang;
+    const frageText = (r) => (paket.richtungen.vor.frage[r] || '');
+    if (k.typ === 'ziffer') {
+      a.wertArt = 'ziffer'; a.loesungText = String(k.wert);
+      if (f.form === 'auswahl') { a.anzeige = String(k.wert); a.frage = frageText('auswahl'); a.loesungText = AUSSPRACHE[k.wert]; a.optionen = mische([AUSSPRACHE[k.wert]].concat(mische(AUSSPRACHE.filter((_, i) => i !== k.wert)).slice(0, 3))); return a; }
+      a.sprich = sprechText(ZW[k.wert]);
+      if (f.form === 'hoeren') { a.frage = frageText('hoeren'); a.optionen = mische([String(k.wert)].concat(mische([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== k.wert)).slice(0, 3).map(String))); return a; }
+      a.frage = frageText('zahlHoeren'); a.tastenfeld = { dezimal: false }; a.vergleich = 'funkzahl'; return a;
+    }
+    if (k.typ === 'hb-lesen') {
+      a.anzeige = 'HB-' + g.kennzeichen; a.frage = frageText('lesen'); a.loesungText = rufzeichen(g.kennzeichen); a.lang = true;
+      a.optionen = mische([a.loesungText].concat(g.varianten.map(rufzeichen))); return a;
+    }
+    if (k.typ === 'hb-hoeren') {
+      a.sprich = rufzeichen(g.kennzeichen); a.kennzeichen = g.kennzeichen;
+      if (f.form === 'hoerenWahl') { a.frage = frageText('hoerenWahl'); a.loesungText = 'HB-' + g.kennzeichen; a.optionen = mische([a.loesungText].concat(g.varianten.map(z => 'HB-' + z))); return a; }
+      a.frage = frageText('textHoeren'); a.loesungText = 'HB-' + g.kennzeichen; a.vergleich = 'kennzeichen'; a.textfeld = true; return a;
+    }
+    if (k.typ === 'wert') {
+      const art = k.wert, v = g.wert; a.wertArt = art;
+      if (f.form === 'lesen') {
+        a.anzeige = wertAnzeige(art, v); a.frage = frageText('lesen'); a.loesungText = funkForm(art, v); a.lang = true;
+        const al = alltag(art, v); const kand = [];
+        if (al && al !== a.loesungText) kand.push(al);
+        g.nachbarn.forEach(n => kand.push(funkForm(art, n)));
+        a.optionen = mische([a.loesungText].concat([...new Set(kand)].filter(x => x !== a.loesungText).slice(0, 3))); return a;
+      }
+      a.sprich = sprechText(funkForm(art, v));
+      if (f.form === 'hoerenWahl') { a.frage = frageText('hoerenWahl'); a.loesungText = wertAnzeige(art, v); a.optionen = mische([a.loesungText].concat(g.nachbarn.map(n => wertAnzeige(art, n)))); return a; }
+      a.frage = WERT_FRAGE[art]; a.loesungText = wertLoesung(art, v); a.tastenfeld = { dezimal: art === 'frq' }; a.vergleich = 'funkzahl'; a.einheit = art === 'alt' ? 'ft' : ''; return a;
+    }
+    // Funkspruch
+    const vl = VORLAGEN[k.vorlage], w = g.werte, art = g.frage;
+    a.kennzeichen = g.kennzeichen; a.wertArt = art;
+    a.spruch = 'HB-' + g.kennzeichen + ', ' + vl.kurz(w);
+    a.sprich = sprechText(rufzeichen(g.kennzeichen) + ', ' + vl.text(w));
+    a.mitlesen = f.stufe === 0; a.spruchMaske = 'HB-' + g.kennzeichen + ', ' + vl.kurz(w, art);
+    a.frage = WERT_FRAGE[art]; a.loesungText = wertLoesung(art, w[art]); a.tastenfeld = { dezimal: art === 'frq' }; a.vergleich = 'funkzahl';
+    return a;
+  }
+  const FUNK = { ICAO, ZW, AUSSPRACHE, WERT_NAME, funkForm, wertAnzeige, wertLoesung, alltag, wertGen, wertNachbarn, sprechText, rufzeichen, buchstabiere, kennzeichenVarianten, vergleicheFunk, frqText, zahlwort, VORLAGEN };
+
   function paarTexte(paket, k) {
     if (paket.art === 'generator') { const g = gen(k); return [g.text, String(g.loesung), g.loesung]; }
     if (paket.art === 'zeichen') return [k.klein, k.name, k.ord];
@@ -266,7 +456,8 @@
   function zaehle(runde, ergebnis) { if (ergebnis === 'richtig') runde.stats.gewusst++; else if (ergebnis === 'fast') runde.stats.fast++; else runde.stats.nochmals++; }
   function extraErgebnis(fehler) { return fehler === 0 ? 'richtig' : fehler === 1 ? 'fast' : 'falsch'; }
   /* ergebnis: 'richtig' | 'fast' | 'falsch'. Bei Extras: Anzahl Fehler. Gibt die Aenderung zurueck. */
-  function antworte(stand, paket, runde, ergebnis, now) {
+  function antworte(stand, paket, runde, ergebnis, now, detail) {
+    detail = detail || {};
     now = now || jetzt();
     const ts = themaStand(stand, paket);
     const item = runde.items[runde.idx];
@@ -274,7 +465,7 @@
     let info = { art: item.art };
     if (item.extra) {
       const erg = typeof ergebnis === 'number' ? extraErgebnis(ergebnis) : ergebnis;
-      zaehle(runde, erg); runde.antworten.push({ art: item.art, ergebnis: erg, zaehlt: true });
+      zaehle(runde, erg); runde.antworten.push({ art: item.art, ergebnis: erg, zaehlt: true }); zaehleTag(stand, now);
       info.ergebnis = erg;
     } else if (item.art === 'kaertchen') {
       karteEinfuehren(ts, item.key, now);
@@ -304,16 +495,35 @@
           const ersteExtra = runde.items.findIndex((x, i) => i > runde.idx && x.extra);
           if (ersteExtra >= 0) ziel = Math.min(ziel, ersteExtra);
           ziel = Math.min(ziel, runde.items.length);
-          runde.items.splice(ziel, 0, { art: 'pruefen', key: item.key, neu: false, nachholen: true });
+          const nach = { art: 'pruefen', key: item.key, neu: false, nachholen: true };
+          if (detail.fest) nach.fest = detail.fest;   // dieselbe Rechnung / derselbe Funkspruch nochmals
+          runde.items.splice(ziel, 0, nach);
         }
       }
       c.zuletzt = now;
       zaehle(runde, ergebnis); runde.antworten.push({ art: 'pruefen', key: item.key, ergebnis, stufe: stufeVorher, zaehlt: true, neu: !!item.neu });
+      zaehleTag(stand, now);
       info = Object.assign(info, { ergebnis, stufeVorher, stufeNachher: c.stufe, zeitOk: c.zeitOk });
+      if (paket.punkte) Object.assign(info, punkteVergeben(runde, paket, ergebnis, detail.ms));
     }
     runde.idx++;
     return info;
   }
+  /* Punkte auf Zeit: 3 / 2 / 1, falsch 0; Serienbonus +1 ab der 3. richtigen in Folge */
+  function punkteFuer(ms, schwellen) { const s = schwellen || PUNKTE_SCHWELLEN; if (typeof ms !== 'number' || !isFinite(ms)) return 1; return ms < s[0] ? 3 : ms < s[1] ? 2 : 1; }
+  function punkteVergeben(runde, paket, ergebnis, ms) {
+    if (runde.punkte == null) { runde.punkte = 0; runde.serie = 0; runde.besteSerie = 0; }
+    let p = 0, bonus = 0;
+    if (ergebnis === 'falsch') runde.serie = 0;
+    else {
+      p = ergebnis === 'richtig' ? punkteFuer(ms, Array.isArray(paket.punkte) ? paket.punkte : null) : 1;
+      runde.serie++; runde.besteSerie = Math.max(runde.besteSerie, runde.serie);
+      if (runde.serie >= 3) bonus = 1;
+    }
+    runde.punkte += p + bonus;
+    return { punkte: p, bonus, summe: runde.punkte, serie: runde.serie };
+  }
+  function rekordSchluessel(runde) { return runde.level != null ? 'L' + runde.level : runde.typ; }
   function quote(runde) { const z = runde.antworten.filter(a => a.zaehlt); if (!z.length) return 1; return z.filter(a => a.ergebnis !== 'falsch').length / z.length; }
   function rundeFertig(runde) { return runde.idx >= runde.items.length; }
   function rundeEnde(stand, paket, runde, now) {
@@ -335,8 +545,16 @@
     if (!ts.meister && !aktuellesLevel(ts, paket) && alleZeitOk(ts, paket)) { ts.meister = true; ts.meisterAm = now; meisterNeu = true; }
     if (meisterNeu && !ts.meisterGezeigt) { ts.meisterGezeigt = true; art = 'meister'; }
     const le = level ? levelEinheiten(paket, level) : [];
-    return { art, quote: q, level: runde.level, typ: runde.typ, stats: Object.assign({}, runde.stats),
-             eingefuehrt: le.filter(e => eingefuehrt(ts, e.key)).length, levelGroesse: le.length };
+    const out = { art, quote: q, level: runde.level, typ: runde.typ, stats: Object.assign({}, runde.stats),
+             eingefuehrt: le.filter(e => eingefuehrt(ts, e.key)).length, levelGroesse: le.length,
+             naechstesLevel: !!aktuellesLevel(ts, paket) && art === 'saeule' };
+    if (paket.punkte) {
+      if (!ts.rekorde) ts.rekorde = {};
+      const rk = rekordSchluessel(runde), vorher = ts.rekorde[rk] || 0, p = runde.punkte || 0;
+      out.punkte = p; out.rekordVorher = vorher; out.rekordNeu = p > vorher; out.rekord = Math.max(p, vorher); out.besteSerie = runde.besteSerie || 0;
+      if (p > vorher) ts.rekorde[rk] = p;
+    }
+    return out;
   }
   function meisterZahlen(stand, paket, pakete) {
     const tempel = (pakete || [paket]).filter(p => stand.themen[p.id] && stand.themen[p.id].meister).length;
@@ -344,7 +562,7 @@
   }
 
   /* ---------- Sicherung ---------- */
-  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
+  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1b', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
   function pruefeSicherung(obj) {
     if (!obj || typeof obj !== 'object') return 'Die Datei ist keine Agora-Sicherung.';
     if (obj.typ !== 'agora-sicherung') return 'Die Datei ist keine Agora-Sicherung.';
@@ -360,7 +578,8 @@
   }
 
   const Agora = {
-    FAECHER, BESTANDEN_AB, STAND_VERSION, TAG, SPARTANER_RUNDE,
+    FAECHER, BESTANDEN_AB, STAND_VERSION, TAG, SPARTANER_RUNDE, TAGESZIEL, PUNKTE_SCHWELLEN,
+    migriere, datumKey, zaehleTag, tagesInfo, punkteFuer, funk: FUNK, vergleicheFunk,
     zufall, setzeSaat, mische, jetzt, setzeUhrVersatz, tagEnde, inTagen,
     normalisiere, abstand, vergleiche, vergleicheZahl,
     einheiten, einheit, levelEinheiten, schluessel,

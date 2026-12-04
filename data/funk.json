@@ -1,0 +1,677 @@
+{
+ "format": 1,
+ "id": "funk",
+ "kurz": "fu",
+ "titel": "Funk",
+ "farbe": "terra",
+ "saeule": "gold",
+ "symbol": {
+  "text": "HB",
+  "art": "cinzel"
+ },
+ "art": "funk",
+ "zaehlwort": "Bausteine",
+ "zaehlwert": 27,
+ "zeitSek": 12,
+ "stimme": [
+  "en-GB",
+  "en-US",
+  "en"
+ ],
+ "ohneKaertchen": true,
+ "proNeu": 2,
+ "punkte": [
+  4000,
+  8000
+ ],
+ "extras": [],
+ "quellen": "Menü › Quellen",
+ "richtungen": {
+  "vor": {
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "frage": {
+    "auswahl": "Wie wird diese Ziffer im Funk ausgesprochen?",
+    "hoeren": "Welche Ziffer hörst du?",
+    "zahlHoeren": "Tippe die Ziffer, die du hörst.",
+    "lesen": "Wie sagt man das im Funk?",
+    "hoerenWahl": "Was hast du gehört?",
+    "textHoeren": "Welches Kennzeichen hörst du?",
+    "spruch": "Hör den Funkspruch."
+   }
+  }
+ },
+ "levels": [
+  {
+   "nr": 1,
+   "typ": "neu",
+   "karten": [
+    "z0",
+    "z1",
+    "z2",
+    "z3",
+    "z4",
+    "z5",
+    "z6",
+    "z7",
+    "z8",
+    "z9"
+   ],
+   "label": "Ziffern 0–9"
+  },
+  {
+   "nr": 2,
+   "typ": "neu",
+   "karten": [
+    "hbl",
+    "hbh"
+   ],
+   "label": "Kennzeichen HB"
+  },
+  {
+   "nr": 3,
+   "typ": "neu",
+   "karten": [
+    "wfl",
+    "walt",
+    "wqnh",
+    "whdg",
+    "wrwy",
+    "wfrq",
+    "wsqk"
+   ],
+   "label": "Höhen und Werte"
+  },
+  {
+   "nr": 4,
+   "typ": "neu",
+   "karten": [
+    "ssteigen",
+    "ssinken",
+    "skurs",
+    "slanden"
+   ],
+   "label": "Funksprüche"
+  },
+  {
+   "nr": 5,
+   "typ": "neu",
+   "karten": [
+    "ksteigen",
+    "ksinken",
+    "kkurs",
+    "klanden"
+   ],
+   "label": "Funk-Klang"
+  },
+  {
+   "nr": 6,
+   "typ": "spartaner",
+   "label": "Spartaner-Modus"
+  }
+ ],
+ "karten": [
+  {
+   "id": "z0",
+   "typ": "ziffer",
+   "wert": 0,
+   "name": "Ziffer 0",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 1
+  },
+  {
+   "id": "z1",
+   "typ": "ziffer",
+   "wert": 1,
+   "name": "Ziffer 1",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 2
+  },
+  {
+   "id": "z2",
+   "typ": "ziffer",
+   "wert": 2,
+   "name": "Ziffer 2",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 3
+  },
+  {
+   "id": "z3",
+   "typ": "ziffer",
+   "wert": 3,
+   "name": "Ziffer 3",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 4
+  },
+  {
+   "id": "z4",
+   "typ": "ziffer",
+   "wert": 4,
+   "name": "Ziffer 4",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 5
+  },
+  {
+   "id": "z5",
+   "typ": "ziffer",
+   "wert": 5,
+   "name": "Ziffer 5",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 6
+  },
+  {
+   "id": "z6",
+   "typ": "ziffer",
+   "wert": 6,
+   "name": "Ziffer 6",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 7
+  },
+  {
+   "id": "z7",
+   "typ": "ziffer",
+   "wert": 7,
+   "name": "Ziffer 7",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 8
+  },
+  {
+   "id": "z8",
+   "typ": "ziffer",
+   "wert": 8,
+   "name": "Ziffer 8",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 9
+  },
+  {
+   "id": "z9",
+   "typ": "ziffer",
+   "wert": 9,
+   "name": "Ziffer 9",
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "ord": 10
+  },
+  {
+   "id": "hbl",
+   "typ": "hb-lesen",
+   "name": "Kennzeichen lesen",
+   "leiter": [
+    [
+     "lesen"
+    ],
+    [
+     "lesen"
+    ],
+    [
+     "lesen"
+    ]
+   ],
+   "ord": 11
+  },
+  {
+   "id": "hbh",
+   "typ": "hb-hoeren",
+   "name": "Kennzeichen hören",
+   "leiter": [
+    [
+     "hoerenWahl"
+    ],
+    [
+     "textHoeren"
+    ],
+    [
+     "textHoeren"
+    ]
+   ],
+   "zeitSek": 15,
+   "ord": 12
+  },
+  {
+   "id": "wfl",
+   "typ": "wert",
+   "wert": "fl",
+   "name": "Flugfläche",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 12,
+   "ord": 13
+  },
+  {
+   "id": "walt",
+   "typ": "wert",
+   "wert": "alt",
+   "name": "Höhe",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 12,
+   "ord": 14
+  },
+  {
+   "id": "wqnh",
+   "typ": "wert",
+   "wert": "qnh",
+   "name": "QNH",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 12,
+   "ord": 15
+  },
+  {
+   "id": "whdg",
+   "typ": "wert",
+   "wert": "hdg",
+   "name": "Kurs",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 12,
+   "ord": 16
+  },
+  {
+   "id": "wrwy",
+   "typ": "wert",
+   "wert": "rwy",
+   "name": "Piste",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 12,
+   "ord": 17
+  },
+  {
+   "id": "wfrq",
+   "typ": "wert",
+   "wert": "frq",
+   "name": "Frequenz",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 15,
+   "ord": 18
+  },
+  {
+   "id": "wsqk",
+   "typ": "wert",
+   "wert": "sqk",
+   "name": "Squawk",
+   "leiter": [
+    [
+     "lesen",
+     "hoerenWahl"
+    ],
+    [
+     "zahlHoeren"
+    ],
+    [
+     "zahlHoeren"
+    ]
+   ],
+   "zeitSek": 12,
+   "ord": 19
+  },
+  {
+   "id": "ssteigen",
+   "typ": "spruch",
+   "vorlage": "steigen",
+   "name": "Steigen + Squawk",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.0,
+    1.05
+   ],
+   "zeitSek": 25,
+   "ord": 20
+  },
+  {
+   "id": "ssinken",
+   "typ": "spruch",
+   "vorlage": "sinken",
+   "name": "Sinken + QNH",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.0,
+    1.05
+   ],
+   "zeitSek": 25,
+   "ord": 21
+  },
+  {
+   "id": "skurs",
+   "typ": "spruch",
+   "vorlage": "kurs",
+   "name": "Kurs + Frequenz",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.0,
+    1.05
+   ],
+   "zeitSek": 25,
+   "ord": 22
+  },
+  {
+   "id": "slanden",
+   "typ": "spruch",
+   "vorlage": "landen",
+   "name": "Landefreigabe",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.0,
+    1.05
+   ],
+   "zeitSek": 25,
+   "ord": 23
+  },
+  {
+   "id": "ksteigen",
+   "typ": "spruch",
+   "vorlage": "steigen",
+   "klang": true,
+   "name": "Steigen + Squawk (Funk-Klang)",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.15,
+    1.3
+   ],
+   "zeitSek": 22,
+   "ord": 24
+  },
+  {
+   "id": "ksinken",
+   "typ": "spruch",
+   "vorlage": "sinken",
+   "klang": true,
+   "name": "Sinken + QNH (Funk-Klang)",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.15,
+    1.3
+   ],
+   "zeitSek": 22,
+   "ord": 25
+  },
+  {
+   "id": "kkurs",
+   "typ": "spruch",
+   "vorlage": "kurs",
+   "klang": true,
+   "name": "Kurs + Frequenz (Funk-Klang)",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.15,
+    1.3
+   ],
+   "zeitSek": 22,
+   "ord": 26
+  },
+  {
+   "id": "klanden",
+   "typ": "spruch",
+   "vorlage": "landen",
+   "klang": true,
+   "name": "Landefreigabe (Funk-Klang)",
+   "leiter": [
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ],
+    [
+     "spruch"
+    ]
+   ],
+   "rate": [
+    1.15,
+    1.3
+   ],
+   "zeitSek": 22,
+   "ord": 27
+  }
+ ]
+}

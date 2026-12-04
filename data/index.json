@@ -3,6 +3,7 @@
  "pakete": [
   "griechisch.json",
   "flieger.json",
-  "einmaleins.json"
+  "einmaleins.json",
+  "funk.json"
  ]
 }

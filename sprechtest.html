@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Agora · Sprechtest</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .sprech { overflow-y: auto; -webkit-overflow-scrolling: touch; gap: 12px; }
+  .sprech h1 { margin: 4px 0 0; font-family: Cinzel, serif; font-weight: 600; font-size: 20px; letter-spacing: 0.22em; text-indent: 0.22em; text-transform: uppercase; text-align: center; }
+  .kasten { padding: 12px 14px; border-radius: 14px; background: rgba(255,252,247,0.86); border: 1px solid rgba(255,255,255,0.7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 8px 18px rgba(46,47,51,0.05); font-size: 14px; line-height: 1.45; }
+  .kasten p { margin: 0 0 6px; } .kasten p:last-child { margin: 0; }
+  .zeile { display: flex; justify-content: space-between; gap: 10px; }
+  .ja { color: var(--aegean-deep); font-weight: 650; } .nein { color: #8A3A22; font-weight: 650; }
+  .ziel { text-align: center; } .ziel .kz { font-family: Inter, sans-serif; font-weight: 650; font-size: 38px; letter-spacing: 0.02em; }
+  .ziel .bs { font-size: 14px; color: var(--basalt-soft); }
+  .erkannt { min-height: 22px; font-weight: 600; }
+  .klein2 { font-size: 12px; color: var(--basalt-soft); }
+  .knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 0 0 auto; }
+  .sprech a.btn-ghost { text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="phone page-start" id="app">
+  <div class="ambience" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i></div>
+  <div class="frost-top" aria-hidden="true"></div>
+  <div class="statusleiste" aria-hidden="true"></div>
+  <main class="screen sprech" data-testid="sprechtest">
+    <h1>Sprechtest</h1>
+    <div class="meander short"></div>
+    <div class="kasten" data-testid="api-status">
+      <div class="zeile"><span>Spracherkennung (Web Speech API)</span><span id="api"></span></div>
+      <div class="zeile"><span>Geöffnet als</span><span id="modus"></span></div>
+      <p class="klein2" id="apiHinweis"></p>
+    </div>
+    <div class="kasten ziel">
+      <p class="klein2">Sprich dieses Kennzeichen im Fliegeralphabet:</p>
+      <p class="kz" id="kz" data-testid="kennzeichen"></p>
+      <p class="bs" id="bs"></p>
+    </div>
+    <div class="kasten">
+      <p class="klein2">Erkannt</p>
+      <p class="erkannt" id="erkannt" data-testid="erkannt">–</p>
+      <p class="klein2">Gelesen als</p>
+      <p class="erkannt" id="gelesen" data-testid="gelesen">–</p>
+    </div>
+    <div class="knoepfe">
+      <button class="btn-ghost" type="button" id="btnNeu" data-testid="neu">Neues Kennzeichen</button>
+      <button class="btn-primary" type="button" id="btnSprich" data-testid="sprechen">Sprechen</button>
+    </div>
+    <p class="klein2">Testseite für Tino, nicht Teil der App. Die Erkennung läuft bei Apple über Siri/Diktieren und braucht Internet. Laut WebKit (Bug 225298) ist sie in Apps vom Home-Bildschirm nicht verfügbar: diese Seite in Safari öffnen.</p>
+    <a class="btn-ghost" href="./" data-testid="zur-agora">Zur Agora</a>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ICAO = ['Alfa','Bravo','Charlie','Delta','Echo','Foxtrot','Golf','Hotel','India','Juliett','Kilo','Lima','Mike','November','Oscar','Papa','Quebec','Romeo','Sierra','Tango','Uniform','Victor','Whiskey','X-ray','Yankee','Zulu'];
+  const WORT = {}; ICAO.forEach((w, i) => { WORT[w.toLowerCase().replace(/[^a-z]/g, '')] = String.fromCharCode(65 + i); });
+  Object.assign(WORT, { alpha: 'A', juliet: 'J', whisky: 'W', xray: 'X', oskar: 'O', viktor: 'V', charly: 'C', foxtrott: 'F' });
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  $('api').innerHTML = SR ? '<span class="ja">vorhanden' + (window.SpeechRecognition ? '' : ' (webkit)') + '</span>' : '<span class="nein">fehlt</span>';
+  $('modus').textContent = standalone ? 'Home-Bildschirm-App' : 'Browser-Tab';
+  $('apiHinweis').textContent = !SR ? 'Dieser Browser bietet keine Spracherkennung an.'
+    : standalone ? 'Achtung: Als Home-Bildschirm-App meldet iOS die Schnittstelle, sie bleibt aber stumm (WebKit-Bug 225298). Bitte in Safari öffnen.'
+    : 'Safari: Siri bzw. Diktieren muss in den Einstellungen eingeschaltet sein. Beim ersten Mal fragt iOS nach Mikrofon und Spracherkennung.';
+  let ziel = '';
+  function neu() {
+    ziel = [0, 1, 2].map(() => String.fromCharCode(65 + Math.floor(Math.random() * 26))).join('');
+    $('kz').textContent = 'HB-' + ziel;
+    $('bs').textContent = 'Hotel Bravo ' + ziel.split('').map(c => ICAO[c.charCodeAt(0) - 65]).join(' ');
+    $('erkannt').textContent = '–'; $('gelesen').textContent = '–'; $('gelesen').className = 'erkannt';
+  }
+  function lies(text) {
+    const teile = String(text).toLowerCase().replace(/x[\s-]ray/g, 'xray').replace(/fox trot/g, 'foxtrot').split(/[^a-z]+/).filter(Boolean);
+    return teile.map(t => WORT[t] || (t.length === 1 ? t.toUpperCase() : '?')).join('');
+  }
+  window.__sprechtestLies = lies;
+  function zeige(text, fertig) {
+    $('erkannt').textContent = text || '–';
+    const l = lies(text);
+    const ok = l === 'HB' + ziel;
+    $('gelesen').textContent = l ? (l.length > 2 ? l.slice(0, 2) + '-' + l.slice(2) : l) + (fertig ? (ok ? '  ✓ richtig' : '  ✗ nicht gleich') : '') : '–';
+    $('gelesen').className = 'erkannt' + (fertig ? (ok ? ' ja' : ' nein') : '');
+  }
+  let laeuft = null;
+  $('btnSprich').addEventListener('click', () => {
+    if (!SR) { $('erkannt').textContent = 'Keine Spracherkennung auf diesem Gerät.'; return; }
+    if (laeuft) { laeuft.stop(); return; }
+    const r = new SR(); laeuft = r;
+    r.lang = 'en-GB'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 3;
+    $('btnSprich').textContent = 'Hört zu …';
+    r.onresult = ev => { let t = ''; let fertig = false; for (let i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript + ' '; if (ev.results[i].isFinal) fertig = true; } zeige(t.trim(), fertig); };
+    r.onerror = ev => { $('erkannt').textContent = 'Fehler: ' + (ev.error || 'unbekannt') + (ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? ' (Mikrofon/Spracherkennung erlauben, Siri einschalten)' : ''); };
+    r.onend = () => { laeuft = null; $('btnSprich').textContent = 'Sprechen'; };
+    try { r.start(); } catch (e) { laeuft = null; $('btnSprich').textContent = 'Sprechen'; $('erkannt').textContent = 'Start nicht möglich: ' + e.message; }
+  });
+  $('btnNeu').addEventListener('click', neu);
+  neu();
+})();
+</script>
+</body>
+</html>

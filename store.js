@@ -9,7 +9,7 @@
       const s = JSON.parse(roh);
       if (!s || typeof s !== 'object' || !s.themen) return Agora.neuerStand();
       if (!s.version) s.version = 1;
-      return s;
+      return Agora.migriere(s);   // v1/v1a -> v1b: nur ergaenzen (tag), Schluessel bleiben
     } catch (e) { return Agora.neuerStand(); }
   }
   function speichern(stand) {

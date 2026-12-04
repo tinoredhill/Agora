@@ -1,8 +1,8 @@
-/* Agora Service Worker – Cache agora-v1a, alles vorab, offline lauffaehig */
-const CACHE = 'agora-v1a';
+/* Agora Service Worker – Cache agora-v1b, alles vorab, offline lauffaehig */
+const CACHE = 'agora-v1b';
 const DATEIEN = [
   './', 'index.html', 'style.css', 'grafik.js', 'lernen.js', 'store.js', 'app.js', 'manifest.webmanifest',
-  'data/index.json', 'data/griechisch.json', 'data/flieger.json', 'data/einmaleins.json',
+  'data/index.json', 'data/griechisch.json', 'data/flieger.json', 'data/einmaleins.json', 'data/funk.json', 'sprechtest.html',
   'fonts/cinzel.woff2', 'fonts/inter.woff2', 'fonts/noto-sans.woff2', 'fonts/noto-serif.woff2',
   'assets/meander.svg', 'assets/marble.svg', 'assets/helmet.svg',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png'

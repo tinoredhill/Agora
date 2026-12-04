@@ -114,6 +114,12 @@
    "sprich": "Alfa",
    "fast": [
     "Alpha"
+   ],
+   "ablenker": [
+    "Amber",
+    "Atlas",
+    "Arrow",
+    "Anchor"
    ]
   },
   {
@@ -121,56 +127,104 @@
    "zeichen": "B",
    "name": "Bravo",
    "ord": 2,
-   "sprich": "Bravo"
+   "sprich": "Bravo",
+   "ablenker": [
+    "Baker",
+    "Bridge",
+    "Bronze",
+    "Brave"
+   ]
   },
   {
    "id": "c",
    "zeichen": "C",
    "name": "Charlie",
    "ord": 3,
-   "sprich": "Charlie"
+   "sprich": "Charlie",
+   "ablenker": [
+    "Castle",
+    "Canyon",
+    "Carbon",
+    "Comet"
+   ]
   },
   {
    "id": "d",
    "zeichen": "D",
    "name": "Delta",
    "ord": 4,
-   "sprich": "Delta"
+   "sprich": "Delta",
+   "ablenker": [
+    "Dover",
+    "Desert",
+    "Dragon",
+    "Dancer"
+   ]
   },
   {
    "id": "e",
    "zeichen": "E",
    "name": "Echo",
    "ord": 5,
-   "sprich": "Echo"
+   "sprich": "Echo",
+   "ablenker": [
+    "Eagle",
+    "Ember",
+    "Empire",
+    "Engine"
+   ]
   },
   {
    "id": "f",
    "zeichen": "F",
    "name": "Foxtrot",
    "ord": 6,
-   "sprich": "Foxtrot"
+   "sprich": "Foxtrot",
+   "ablenker": [
+    "Falcon",
+    "Forest",
+    "Frost",
+    "Fox"
+   ]
   },
   {
    "id": "g",
    "zeichen": "G",
    "name": "Golf",
    "ord": 7,
-   "sprich": "Golf"
+   "sprich": "Golf",
+   "ablenker": [
+    "Garden",
+    "Glory",
+    "Granite",
+    "Giant"
+   ]
   },
   {
    "id": "h",
    "zeichen": "H",
    "name": "Hotel",
    "ord": 8,
-   "sprich": "Hotel"
+   "sprich": "Hotel",
+   "ablenker": [
+    "Harbor",
+    "Hunter",
+    "Honey",
+    "Horizon"
+   ]
   },
   {
    "id": "i",
    "zeichen": "I",
    "name": "India",
    "ord": 9,
-   "sprich": "India"
+   "sprich": "India",
+   "ablenker": [
+    "Island",
+    "Ivory",
+    "Indigo",
+    "Iron"
+   ]
   },
   {
    "id": "j",
@@ -180,6 +234,12 @@
    "sprich": "Juliett",
    "fast": [
     "Juliet"
+   ],
+   "ablenker": [
+    "Jaguar",
+    "Jasper",
+    "Jungle",
+    "Jester"
    ]
   },
   {
@@ -187,28 +247,52 @@
    "zeichen": "K",
    "name": "Kilo",
    "ord": 11,
-   "sprich": "Kilo"
+   "sprich": "Kilo",
+   "ablenker": [
+    "Kettle",
+    "Kingdom",
+    "Kitten",
+    "Knight"
+   ]
   },
   {
    "id": "l",
    "zeichen": "L",
    "name": "Lima",
    "ord": 12,
-   "sprich": "Lima"
+   "sprich": "Lima",
+   "ablenker": [
+    "Lemon",
+    "Lion",
+    "Lantern",
+    "Lunar"
+   ]
   },
   {
    "id": "m",
    "zeichen": "M",
    "name": "Mike",
    "ord": 13,
-   "sprich": "Mike"
+   "sprich": "Mike",
+   "ablenker": [
+    "Marble",
+    "Meadow",
+    "Mirror",
+    "Magnet"
+   ]
   },
   {
    "id": "n",
    "zeichen": "N",
    "name": "November",
    "ord": 14,
-   "sprich": "November"
+   "sprich": "November",
+   "ablenker": [
+    "Nectar",
+    "Needle",
+    "Nimbus",
+    "Navy"
+   ]
   },
   {
    "id": "o",
@@ -218,6 +302,12 @@
    "sprich": "Oscar",
    "fast": [
     "Oskar"
+   ],
+   "ablenker": [
+    "Ocean",
+    "Orbit",
+    "Olive",
+    "Orchid"
    ]
   },
   {
@@ -225,42 +315,78 @@
    "zeichen": "P",
    "name": "Papa",
    "ord": 16,
-   "sprich": "Papa"
+   "sprich": "Papa",
+   "ablenker": [
+    "Pepper",
+    "Pilot",
+    "Planet",
+    "Pony"
+   ]
   },
   {
    "id": "q",
    "zeichen": "Q",
    "name": "Quebec",
    "ord": 17,
-   "sprich": "Quebec"
+   "sprich": "Quebec",
+   "ablenker": [
+    "Queen",
+    "Quartz",
+    "Quiver",
+    "Quest"
+   ]
   },
   {
    "id": "r",
    "zeichen": "R",
    "name": "Romeo",
    "ord": 18,
-   "sprich": "Romeo"
+   "sprich": "Romeo",
+   "ablenker": [
+    "Rocket",
+    "River",
+    "Ruby",
+    "Raven"
+   ]
   },
   {
    "id": "s",
    "zeichen": "S",
    "name": "Sierra",
    "ord": 19,
-   "sprich": "Sierra"
+   "sprich": "Sierra",
+   "ablenker": [
+    "Silver",
+    "Summit",
+    "Storm",
+    "Saddle"
+   ]
   },
   {
    "id": "t",
    "zeichen": "T",
    "name": "Tango",
    "ord": 20,
-   "sprich": "Tango"
+   "sprich": "Tango",
+   "ablenker": [
+    "Tiger",
+    "Timber",
+    "Thunder",
+    "Tower"
+   ]
   },
   {
    "id": "u",
    "zeichen": "U",
    "name": "Uniform",
    "ord": 21,
-   "sprich": "Uniform"
+   "sprich": "Uniform",
+   "ablenker": [
+    "Umbrella",
+    "Union",
+    "Unicorn",
+    "Ultra"
+   ]
   },
   {
    "id": "v",
@@ -270,6 +396,12 @@
    "sprich": "Victor",
    "fast": [
     "Viktor"
+   ],
+   "ablenker": [
+    "Velvet",
+    "Valley",
+    "Viper",
+    "Venture"
    ]
   },
   {
@@ -280,6 +412,12 @@
    "sprich": "Whiskey",
    "fast": [
     "Whisky"
+   ],
+   "ablenker": [
+    "Walnut",
+    "Winter",
+    "Window",
+    "Willow"
    ]
   },
   {
@@ -287,21 +425,38 @@
    "zeichen": "X",
    "name": "X-ray",
    "ord": 24,
-   "sprich": "X-ray"
+   "sprich": "X-ray",
+   "ablenker": [
+    "Xenon",
+    "Xylophone",
+    "Xylem"
+   ]
   },
   {
    "id": "y",
    "zeichen": "Y",
    "name": "Yankee",
    "ord": 25,
-   "sprich": "Yankee"
+   "sprich": "Yankee",
+   "ablenker": [
+    "Yellow",
+    "Yacht",
+    "Yogurt",
+    "Yonder"
+   ]
   },
   {
    "id": "z",
    "zeichen": "Z",
    "name": "Zulu",
    "ord": 26,
-   "sprich": "Zulu"
+   "sprich": "Zulu",
+   "ablenker": [
+    "Zebra",
+    "Zenith",
+    "Zephyr",
+    "Zigzag"
+   ]
   }
  ]
 }
