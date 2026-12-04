@@ -103,6 +103,11 @@
     "z"
    ],
    "label": "U V W X Y Z"
+  },
+  {
+   "nr": 6,
+   "typ": "spartaner",
+   "label": "Spartaner-Modus"
   }
  ],
  "karten": [

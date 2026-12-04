@@ -1,5 +1,5 @@
-/* Agora Service Worker – Cache agora-v1c, alles vorab, offline lauffaehig */
-const CACHE = 'agora-v1c';
+/* Agora Service Worker – Cache agora-v1d, alles vorab, offline lauffaehig */
+const CACHE = 'agora-v1d';
 const DATEIEN = [
   './', 'index.html', 'style.css', 'grafik.js', 'lernen.js', 'store.js', 'app.js', 'manifest.webmanifest',
   'data/index.json', 'data/griechisch.json', 'data/flieger.json', 'data/einmaleins.json', 'data/funk.json', 'sprechtest.html',

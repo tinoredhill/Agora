@@ -82,7 +82,7 @@
 
   /* ---------- Stand ---------- */
   function neuerStand() { return { version: STAND_VERSION, themen: {}, tag: { verlauf: {} } }; }
-  /* v1/v1a -> v1b: nur ergaenzen, nie bestehende Schluessel umdeuten oder umbenennen */
+  /* v1/v1a -> v1b (v1c, v1d ohne Formatwechsel): nur ergaenzen, nie bestehende Schluessel umdeuten oder umbenennen */
   function migriere(s) {
     if (!s || typeof s !== 'object' || !s.themen || typeof s.themen !== 'object') return neuerStand();
     if (!s.version || s.version < 2) s.version = STAND_VERSION;
@@ -108,7 +108,11 @@
   }
   function themaStand(stand, paket) {
     if (!stand.themen[paket.id]) stand.themen[paket.id] = { bestanden: [], karten: {}, runden: 0, meister: false, meisterGezeigt: false };
-    return stand.themen[paket.id];
+    const ts = stand.themen[paket.id];
+    // v1d: Ein Paket bekommt eine neue Spartaner-Stufe (Fliegeralphabet). Wer schon Meister war, hat sie damit bestanden.
+    // Nur ergänzen (bestanden += Stufe), nichts umdeuten; ohne Meister bleibt die Stufe offen (Spartaner-Fortschritt steckt in karten[].zeitOk).
+    if (ts.meister && Array.isArray(ts.bestanden)) for (const l of paket.levels) if (l.typ === 'spartaner' && !ts.bestanden.includes(l.nr) && paket.levels.every(x => x.typ === 'spartaner' || ts.bestanden.includes(x.nr))) ts.bestanden.push(l.nr);
+    return ts;
   }
   function kartenStand(ts, key) { return ts.karten[key]; }
   function eingefuehrt(ts, key) { return !!ts.karten[key]; }
@@ -272,13 +276,13 @@
   function pad(n, l) { return String(n).padStart(l, '0'); }
   /* Funkform eines Werts (ohne Rufzeichen) */
   function funkForm(art, v) {
-    if (art === 'fl') return 'flight level ' + (v % 100 === 0 ? ZW[v / 100] + ' hundred' : ziffern(v));         // 5.2.1.4.1.2
+    if (art === 'fl') return 'flight level ' + ziffern(v);                                                        // v1d (Tino): Doc 9432 2.4.2, FL 200 = two zero zero (Annex 5.2.1.4.1.2 weicht ab)
     if (art === 'alt') { const t = Math.floor(v / 1000), h = (v % 1000) / 100; return [t ? ziffern(t) + ' thousand' : '', h ? ZW[h] + ' hundred' : ''].filter(Boolean).join(' ') + ' feet'; } // 5.2.1.4.1.5
-    if (art === 'qnh') return 'QNH ' + (v === 1000 ? 'one thousand' : ziffern(v));                                  // 5.2.1.4.1.3
+    if (art === 'qnh') return 'QNH ' + ziffern(v);                                                                // v1d (Tino): Doc 9432 2.4.2, QNH 1000 = one zero zero zero (Annex 5.2.1.4.1.3 weicht ab)
     if (art === 'hdg') return 'heading ' + ziffern(pad(v, 3));                                                      // 5.2.1.4.1.1
     if (art === 'rwy') return 'runway ' + ziffern(pad(v, 2));                                                       // 5.2.1.4.1.1
     if (art === 'frq') return frqText(v);                                                                           // 5.2.1.4.1.7, 5.2.1.7.3.4.3
-    if (art === 'sqk') return 'squawk ' + (v % 1000 === 0 ? ZW[v / 1000] + ' thousand' : ziffern(pad(v, 4)));       // 5.2.1.4.1.4
+    if (art === 'sqk') return 'squawk ' + ziffern(pad(v, 4));                                                     // v1d: Doc 9432 2.4.2 «squawk two four zero zero» (Annex 5.2.1.4.1.4 weicht bei vollen Tausendern ab)
     throw new Error('Wertart ' + art);
   }
   function wertAnzeige(art, v) { return { fl: 'FL ' + v, alt: v + ' ft', qnh: 'QNH ' + v, hdg: 'Kurs ' + pad(v, 3), rwy: 'Piste ' + pad(v, 2), frq: String(v), sqk: 'Squawk ' + pad(v, 4) }[art]; }
@@ -292,11 +296,14 @@
     if (n < 1000) return EINER[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + zahlwort(n % 100) : '');
     return zahlwort(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + zahlwort(n % 1000) : '');
   }
+  /* v1d: Alltagsformen für Ablenker bei FL/QNH ohne hundred/thousand: «two eighty», «two oh oh», «ten thirteen», «ten oh oh» */
+  function umgangFl(v) { if (v < 100) return zahlwort(v); const h = Math.floor(v / 100), r = v % 100; return EINER[h] + ' ' + (r === 0 ? 'oh oh' : r < 10 ? 'oh ' + EINER[r] : zahlwort(r)); }
+  function umgangQnh(v) { const s = String(v); if (s.length !== 4) return zahlwort(Math.floor(v / 100)) + ' ' + (v % 100 < 10 ? 'oh ' + EINER[v % 100] : zahlwort(v % 100)); const a = zahlwort(+s.slice(0, 2)), r = +s.slice(2); return a + ' ' + (r === 0 ? 'oh oh' : r < 10 ? 'oh ' + EINER[r] : zahlwort(r)); }
   function paarweise(n) { const s = String(n); if (s.length !== 4) return zahlwort(n); const v = zahlwort(+s.slice(0, 2)); return s.slice(2) === '00' ? v + ' hundred' : v + ' ' + (s[2] === '0' ? 'oh ' + EINER[+s[3]] : zahlwort(+s.slice(2))); }
   function alltag(art, v) {
-    if (art === 'fl') return 'flight level ' + zahlwort(v);
+    if (art === 'fl') return 'flight level ' + umgangFl(v);   // v1d: falsche Alltagsform ohne hundred/thousand
     if (art === 'alt') return (v % 1000 && v > 1000 ? zahlwort(Math.floor(v / 100)) + ' hundred' : zahlwort(v)) + ' feet';
-    if (art === 'qnh') return 'QNH ' + paarweise(v);
+    if (art === 'qnh') return 'QNH ' + umgangQnh(v);
     if (art === 'hdg') return 'heading ' + zahlwort(v);
     if (art === 'rwy') return 'runway ' + zahlwort(v);
     if (art === 'frq') { const [g, d] = v.split('.'); return d.slice(1) === '00' ? ziffern(g + '.' + d) : zahlwort(+g) + ' decimal ' + ziffern(d); }
@@ -564,7 +571,7 @@
   }
 
   /* ---------- Sicherung ---------- */
-  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1c', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
+  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1d', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
   function pruefeSicherung(obj) {
     if (!obj || typeof obj !== 'object') return 'Die Datei ist keine Agora-Sicherung.';
     if (obj.typ !== 'agora-sicherung') return 'Die Datei ist keine Agora-Sicherung.';

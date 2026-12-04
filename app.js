@@ -1,4 +1,4 @@
-/* Agora v1c – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
+/* Agora v1d – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
