@@ -5,5 +5,5 @@ Lern-App (PWA) für das iPhone: Griechisches Alphabet, Fliegeralphabet, Einmalei
 - Öffnen in Safari, dann «Teilen» → «Zum Home-Bildschirm». Läuft danach auch ohne Internet.
 - Der Lernstand liegt nur auf dem Gerät (localStorage «agora.stand»). Sicherung über «Menü» → Exportieren / Importieren.
 - Jedes Thema ist ein Datenpaket in `data/` (`index.json` listet sie). Die App selbst kennt kein Thema.
-- Version v1b, Cache «agora-v1b». Quellen und Lizenzen: `LIZENZEN.md`, Funk-Fundstellen in der App unter «Menü» → «Quellen».
+- Version v1c, Cache «agora-v1c». Quellen und Lizenzen: `LIZENZEN.md`, Funk-Fundstellen in der App unter «Menü» → «Quellen».
 - `sprechtest.html`: separate Testseite für Spracherkennung (nicht in der App verlinkt, nur im Safari-Tab nutzbar).

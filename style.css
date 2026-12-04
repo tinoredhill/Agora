@@ -1083,3 +1083,5 @@ html, body {
 .phone.tastatur.eng .lambda-chip.hoeren svg { width: 20px; height: 20px; }
 .phone.tastatur.eng #aufgabe[data-form="textHoeren"] .lambda-chip.hoeren { height: 28px; margin: 0 auto; }
 .phone.tastatur.eng #aufgabe[data-form="textHoeren"] #eingabe { height: 40px; min-height: 40px; font-size: 18px; }
+/* v1c: Einführungskarten unter den Zählern */
+.kennengelernt { margin: 10px 0 0; font-size: 13px; font-weight: 500; color: var(--basalt-soft); }

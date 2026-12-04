@@ -1,4 +1,4 @@
-/* Agora v1b – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
+/* Agora v1c – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -416,7 +416,7 @@
     let punkte = '';
     if (e.punkte != null) punkte = `<p class="punkte-zeile${e.rekordNeu ? ' neu' : ''}" data-testid="punkte">${e.rekordNeu ? `Neuer Rekord: ${e.punkte} Punkte` : `${e.punkte} Punkte · Rekord ${e.rekord}`}</p>`;
     $('finale').innerHTML = `<div class="wreath-wrap${leer ? ' leer' : ''}">${G.kranzSaeule}</div><h1 data-testid="abschluss-titel">${esc(h1)}</h1><p class="lead${unter ? ' zwei' : ''}">${esc(lead)}</p>${unter ? `<p class="unter">${esc(unter)}</p>` : ''}
-      <div class="stats"><div class="stat good"><span class="n" data-testid="stat-gewusst">${e.stats.gewusst}</span><span class="l">Gewusst</span></div><div class="stat mid"><span class="n" data-testid="stat-fast">${e.stats.fast}</span><span class="l">Fast</span></div><div class="stat again"><span class="n" data-testid="stat-nochmals">${e.stats.nochmals}</span><span class="l">Nochmals</span></div></div>${punkte}`;
+      <div class="stats"><div class="stat good"><span class="n" data-testid="stat-gewusst">${e.stats.gewusst}</span><span class="l">Gewusst</span></div><div class="stat mid"><span class="n" data-testid="stat-fast">${e.stats.fast}</span><span class="l">Fast</span></div><div class="stat again"><span class="n" data-testid="stat-nochmals">${e.stats.nochmals}</span><span class="l">Nochmals</span></div></div>${e.stats.kennengelernt ? `<p class="kennengelernt" data-testid="kennengelernt">dazu ${e.stats.kennengelernt} ${e.stats.kennengelernt === 1 ? 'neue Karte' : 'neue Karten'} kennengelernt</p>` : ''}${punkte}`;
     const weiterText = e.art === 'nicht' ? 'Nochmals' : e.naechstesLevel ? 'Nächstes Level' : 'Nächste Runde';
     const weiterId = e.art === 'nicht' ? 'nochmals' : 'naechstes-level';
     $('abschlussKnoepfe').innerHTML = `<div class="abschluss-knoepfe"><button class="btn-primary" type="button" id="btnAbschlussWeiter" data-testid="${weiterId}">${weiterText}</button>` +

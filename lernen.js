@@ -192,7 +192,7 @@
     const keys = [...new Set(neue.concat(alte).map(e => e.key))];
     extrasAnhaengen(items, paket, ts, keys);
     return { paket: paket.id, level: level ? level.nr : null, typ, items, idx: 0, neue: neue.map(e => e.key),
-             antworten: [], nachgeholt: {}, stats: { gewusst: 0, fast: 0, nochmals: 0 }, start: now, punkte: 0, serie: 0, besteSerie: 0 };
+             antworten: [], nachgeholt: {}, stats: { gewusst: 0, fast: 0, nochmals: 0, kennengelernt: 0 }, start: now, punkte: 0, serie: 0, besteSerie: 0 };
   }
 
   /* ---------- Aufgabe zu einem Eintrag ---------- */
@@ -469,7 +469,9 @@
       info.ergebnis = erg;
     } else if (item.art === 'kaertchen') {
       karteEinfuehren(ts, item.key, now);
-      zaehle(runde, ergebnis); runde.antworten.push({ art: 'kaertchen', key: item.key, ergebnis, zaehlt: false });
+      // v1c: Einführungskarten zählen weder in die Quote noch in die drei Zähler (sonst passen Zahlen und Prozent nicht zusammen)
+      if (!runde.antworten.some(a => a.art === 'kaertchen' && a.key === item.key)) runde.stats.kennengelernt = (runde.stats.kennengelernt || 0) + 1;
+      runde.antworten.push({ art: 'kaertchen', key: item.key, ergebnis, zaehlt: false });
       info.ergebnis = ergebnis;
     } else {
       const c = karteEinfuehren(ts, item.key, now);
@@ -562,7 +564,7 @@
   }
 
   /* ---------- Sicherung ---------- */
-  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1b', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
+  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1c', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
   function pruefeSicherung(obj) {
     if (!obj || typeof obj !== 'object') return 'Die Datei ist keine Agora-Sicherung.';
     if (obj.typ !== 'agora-sicherung') return 'Die Datei ist keine Agora-Sicherung.';
