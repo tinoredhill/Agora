@@ -1,0 +1,307 @@
+{
+ "format": 1,
+ "id": "flieger",
+ "kurz": "fl",
+ "titel": "Fliegeralphabet",
+ "farbe": "olive",
+ "saeule": "gold",
+ "symbol": {
+  "text": "A",
+  "art": "cinzel"
+ },
+ "art": "buchstaben",
+ "zaehlwort": "Codewörter",
+ "zeitSek": 10,
+ "stimme": [
+  "en-GB",
+  "en-US",
+  "en"
+ ],
+ "richtungen": {
+  "vor": {
+   "leiter": [
+    [
+     "auswahl",
+     "hoeren"
+    ],
+    [
+     "eintippen"
+    ],
+    [
+     "eintippen"
+    ]
+   ],
+   "frage": {
+    "auswahl": "Welches Codewort steht für {z}?",
+    "eintippen": "Wie lautet das Codewort für {z}?",
+    "hoeren": "Welcher Buchstabe ist das?"
+   }
+  }
+ },
+ "extras": [
+  "paare",
+  "reihenfolge"
+ ],
+ "levels": [
+  {
+   "nr": 1,
+   "typ": "neu",
+   "karten": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e"
+   ],
+   "label": "A B C D E"
+  },
+  {
+   "nr": 2,
+   "typ": "neu",
+   "karten": [
+    "f",
+    "g",
+    "h",
+    "i",
+    "j"
+   ],
+   "label": "F G H I J"
+  },
+  {
+   "nr": 3,
+   "typ": "neu",
+   "karten": [
+    "k",
+    "l",
+    "m",
+    "n",
+    "o"
+   ],
+   "label": "K L M N O"
+  },
+  {
+   "nr": 4,
+   "typ": "neu",
+   "karten": [
+    "p",
+    "q",
+    "r",
+    "s",
+    "t"
+   ],
+   "label": "P Q R S T"
+  },
+  {
+   "nr": 5,
+   "typ": "neu",
+   "karten": [
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z"
+   ],
+   "label": "U V W X Y Z"
+  }
+ ],
+ "karten": [
+  {
+   "id": "a",
+   "zeichen": "A",
+   "name": "Alfa",
+   "ord": 1,
+   "sprich": "Alfa",
+   "fast": [
+    "Alpha"
+   ]
+  },
+  {
+   "id": "b",
+   "zeichen": "B",
+   "name": "Bravo",
+   "ord": 2,
+   "sprich": "Bravo"
+  },
+  {
+   "id": "c",
+   "zeichen": "C",
+   "name": "Charlie",
+   "ord": 3,
+   "sprich": "Charlie"
+  },
+  {
+   "id": "d",
+   "zeichen": "D",
+   "name": "Delta",
+   "ord": 4,
+   "sprich": "Delta"
+  },
+  {
+   "id": "e",
+   "zeichen": "E",
+   "name": "Echo",
+   "ord": 5,
+   "sprich": "Echo"
+  },
+  {
+   "id": "f",
+   "zeichen": "F",
+   "name": "Foxtrot",
+   "ord": 6,
+   "sprich": "Foxtrot"
+  },
+  {
+   "id": "g",
+   "zeichen": "G",
+   "name": "Golf",
+   "ord": 7,
+   "sprich": "Golf"
+  },
+  {
+   "id": "h",
+   "zeichen": "H",
+   "name": "Hotel",
+   "ord": 8,
+   "sprich": "Hotel"
+  },
+  {
+   "id": "i",
+   "zeichen": "I",
+   "name": "India",
+   "ord": 9,
+   "sprich": "India"
+  },
+  {
+   "id": "j",
+   "zeichen": "J",
+   "name": "Juliett",
+   "ord": 10,
+   "sprich": "Juliett",
+   "fast": [
+    "Juliet"
+   ]
+  },
+  {
+   "id": "k",
+   "zeichen": "K",
+   "name": "Kilo",
+   "ord": 11,
+   "sprich": "Kilo"
+  },
+  {
+   "id": "l",
+   "zeichen": "L",
+   "name": "Lima",
+   "ord": 12,
+   "sprich": "Lima"
+  },
+  {
+   "id": "m",
+   "zeichen": "M",
+   "name": "Mike",
+   "ord": 13,
+   "sprich": "Mike"
+  },
+  {
+   "id": "n",
+   "zeichen": "N",
+   "name": "November",
+   "ord": 14,
+   "sprich": "November"
+  },
+  {
+   "id": "o",
+   "zeichen": "O",
+   "name": "Oscar",
+   "ord": 15,
+   "sprich": "Oscar",
+   "fast": [
+    "Oskar"
+   ]
+  },
+  {
+   "id": "p",
+   "zeichen": "P",
+   "name": "Papa",
+   "ord": 16,
+   "sprich": "Papa"
+  },
+  {
+   "id": "q",
+   "zeichen": "Q",
+   "name": "Quebec",
+   "ord": 17,
+   "sprich": "Quebec"
+  },
+  {
+   "id": "r",
+   "zeichen": "R",
+   "name": "Romeo",
+   "ord": 18,
+   "sprich": "Romeo"
+  },
+  {
+   "id": "s",
+   "zeichen": "S",
+   "name": "Sierra",
+   "ord": 19,
+   "sprich": "Sierra"
+  },
+  {
+   "id": "t",
+   "zeichen": "T",
+   "name": "Tango",
+   "ord": 20,
+   "sprich": "Tango"
+  },
+  {
+   "id": "u",
+   "zeichen": "U",
+   "name": "Uniform",
+   "ord": 21,
+   "sprich": "Uniform"
+  },
+  {
+   "id": "v",
+   "zeichen": "V",
+   "name": "Victor",
+   "ord": 22,
+   "sprich": "Victor",
+   "fast": [
+    "Viktor"
+   ]
+  },
+  {
+   "id": "w",
+   "zeichen": "W",
+   "name": "Whiskey",
+   "ord": 23,
+   "sprich": "Whiskey",
+   "fast": [
+    "Whisky"
+   ]
+  },
+  {
+   "id": "x",
+   "zeichen": "X",
+   "name": "X-ray",
+   "ord": 24,
+   "sprich": "X-ray"
+  },
+  {
+   "id": "y",
+   "zeichen": "Y",
+   "name": "Yankee",
+   "ord": 25,
+   "sprich": "Yankee"
+  },
+  {
+   "id": "z",
+   "zeichen": "Z",
+   "name": "Zulu",
+   "ord": 26,
+   "sprich": "Zulu"
+  }
+ ]
+}

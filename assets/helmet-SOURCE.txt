@@ -1,0 +1,21 @@
+Helmet source
+=============
+File: Hoplite_helmet.svg
+Author: Flanker (Wikimedia Commons user F l a n k e r)
+Date: 25 December 2007
+URL: https://commons.wikimedia.org/wiki/File:Hoplite_helmet.svg
+Licence: Public Domain — released into the public domain by the author, worldwide.
+         In some countries this may not be legally possible; if so, Flanker grants
+         anyone the right to use this work for any purpose, without any conditions,
+         unless such conditions are required by law.
+
+Use in Agora v3: recolored to Altgold (#B8963E / #8F7328 / #9E7E2E) with fine
+highlight strokes (#C4A75A / #E8D5A0). 3D chrome/red shading removed. The
+original face fill was omitted so the eye and mouth openings stay true holes.
+Geometry of the plume, crest holder, skull, nose guard, cheek pieces and
+neck guard is Flanker's.
+
+Streamline: searched 'spartan helmet' / 'greek helmet' / 'corinthian helmet' in
+user-Streamline. Matching icons exist (History Spartan Helmet and variants) but
+all were premium (isFree: false). The connected account is on the free plan, so
+they were not downloaded.

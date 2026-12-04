@@ -1,0 +1,411 @@
+{
+ "format": 1,
+ "id": "griechisch",
+ "kurz": "gr",
+ "titel": "Griechisches Alphabet",
+ "farbe": "olive",
+ "saeule": "gold",
+ "symbol": {
+  "text": "α",
+  "art": "el"
+ },
+ "art": "zeichen",
+ "zaehlwort": "Zeichen",
+ "zeitSek": 10,
+ "richtungen": {
+  "vor": {
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "eintippen"
+    ],
+    [
+     "eintippen"
+    ]
+   ],
+   "frage": {
+    "auswahl": "Welcher Buchstabe ist {z}?",
+    "eintippen": "Wie heisst {z}?"
+   }
+  },
+  "rueck": {
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "zeichen"
+    ],
+    [
+     "zeichen"
+    ]
+   ],
+   "frage": {
+    "auswahl": "Welches Zeichen ist {fall} {name}?",
+    "zeichen": "Tippe auf {fall} {name}."
+   }
+  }
+ },
+ "extras": [
+  "paare",
+  "reihenfolge"
+ ],
+ "levels": [
+  {
+   "nr": 1,
+   "typ": "neu",
+   "karten": [
+    "alpha",
+    "beta",
+    "gamma",
+    "delta",
+    "epsilon"
+   ],
+   "label": "α β γ δ ε",
+   "el": true
+  },
+  {
+   "nr": 2,
+   "typ": "neu",
+   "karten": [
+    "zeta",
+    "eta",
+    "theta",
+    "iota",
+    "kappa",
+    "lambda"
+   ],
+   "label": "ζ η θ ι κ λ",
+   "el": true
+  },
+  {
+   "nr": 3,
+   "typ": "neu",
+   "karten": [
+    "my",
+    "ny",
+    "xi",
+    "omikron",
+    "pi",
+    "rho"
+   ],
+   "label": "μ ν ξ ο π ρ",
+   "el": true
+  },
+  {
+   "nr": 4,
+   "typ": "neu",
+   "karten": [
+    "sigma",
+    "tau",
+    "ypsilon",
+    "phi",
+    "chi",
+    "psi",
+    "omega"
+   ],
+   "label": "σ τ υ φ χ ψ ω",
+   "el": true
+  },
+  {
+   "nr": 5,
+   "typ": "richtung",
+   "richtung": "rueck",
+   "proRunde": 6,
+   "label": "Beide Richtungen"
+  },
+  {
+   "nr": 6,
+   "typ": "spartaner",
+   "label": "Spartaner-Modus"
+  }
+ ],
+ "karten": [
+  {
+   "id": "alpha",
+   "gross": "Α",
+   "klein": "α",
+   "name": "Alpha",
+   "ord": 1,
+   "aehnlich": [
+    "delta",
+    "lambda"
+   ]
+  },
+  {
+   "id": "beta",
+   "gross": "Β",
+   "klein": "β",
+   "name": "Beta",
+   "ord": 2,
+   "aehnlich": [
+    "rho",
+    "zeta"
+   ]
+  },
+  {
+   "id": "gamma",
+   "gross": "Γ",
+   "klein": "γ",
+   "name": "Gamma",
+   "ord": 3,
+   "aehnlich": [
+    "ypsilon",
+    "tau"
+   ]
+  },
+  {
+   "id": "delta",
+   "gross": "Δ",
+   "klein": "δ",
+   "name": "Delta",
+   "ord": 4,
+   "aehnlich": [
+    "lambda",
+    "alpha"
+   ]
+  },
+  {
+   "id": "epsilon",
+   "gross": "Ε",
+   "klein": "ε",
+   "name": "Epsilon",
+   "ord": 5,
+   "aehnlich": [
+    "sigma",
+    "zeta"
+   ]
+  },
+  {
+   "id": "zeta",
+   "gross": "Ζ",
+   "klein": "ζ",
+   "name": "Zeta",
+   "ord": 6,
+   "aehnlich": [
+    "xi",
+    "sigma"
+   ]
+  },
+  {
+   "id": "eta",
+   "gross": "Η",
+   "klein": "η",
+   "name": "Eta",
+   "ord": 7,
+   "aehnlich": [
+    "my",
+    "ny"
+   ]
+  },
+  {
+   "id": "theta",
+   "gross": "Θ",
+   "klein": "θ",
+   "name": "Theta",
+   "ord": 8,
+   "aehnlich": [
+    "omikron",
+    "phi"
+   ]
+  },
+  {
+   "id": "iota",
+   "gross": "Ι",
+   "klein": "ι",
+   "name": "Iota",
+   "ord": 9,
+   "aehnlich": [
+    "tau",
+    "kappa"
+   ],
+   "auch": [
+    "Jota"
+   ]
+  },
+  {
+   "id": "kappa",
+   "gross": "Κ",
+   "klein": "κ",
+   "name": "Kappa",
+   "ord": 10,
+   "aehnlich": [
+    "chi",
+    "eta"
+   ]
+  },
+  {
+   "id": "lambda",
+   "gross": "Λ",
+   "klein": "λ",
+   "name": "Lambda",
+   "ord": 11,
+   "aehnlich": [
+    "delta",
+    "alpha"
+   ],
+   "auch": [
+    "Lamda"
+   ]
+  },
+  {
+   "id": "my",
+   "gross": "Μ",
+   "klein": "μ",
+   "name": "My",
+   "ord": 12,
+   "aehnlich": [
+    "ny",
+    "eta"
+   ],
+   "auch": [
+    "Mü"
+   ]
+  },
+  {
+   "id": "ny",
+   "gross": "Ν",
+   "klein": "ν",
+   "name": "Ny",
+   "ord": 13,
+   "aehnlich": [
+    "ypsilon",
+    "my"
+   ],
+   "auch": [
+    "Nü"
+   ]
+  },
+  {
+   "id": "xi",
+   "gross": "Ξ",
+   "klein": "ξ",
+   "name": "Xi",
+   "ord": 14,
+   "aehnlich": [
+    "zeta",
+    "sigma"
+   ]
+  },
+  {
+   "id": "omikron",
+   "gross": "Ο",
+   "klein": "ο",
+   "name": "Omikron",
+   "ord": 15,
+   "aehnlich": [
+    "theta",
+    "sigma"
+   ],
+   "auch": [
+    "Omicron"
+   ]
+  },
+  {
+   "id": "pi",
+   "gross": "Π",
+   "klein": "π",
+   "name": "Pi",
+   "ord": 16,
+   "aehnlich": [
+    "gamma",
+    "tau"
+   ]
+  },
+  {
+   "id": "rho",
+   "gross": "Ρ",
+   "klein": "ρ",
+   "name": "Rho",
+   "ord": 17,
+   "aehnlich": [
+    "pi",
+    "beta"
+   ]
+  },
+  {
+   "id": "sigma",
+   "gross": "Σ",
+   "klein": "σ",
+   "name": "Sigma",
+   "ord": 18,
+   "aehnlich": [
+    "omikron",
+    "epsilon"
+   ],
+   "endform": "ς",
+   "hinweis": "am Wortende ς"
+  },
+  {
+   "id": "tau",
+   "gross": "Τ",
+   "klein": "τ",
+   "name": "Tau",
+   "ord": 19,
+   "aehnlich": [
+    "gamma",
+    "iota"
+   ]
+  },
+  {
+   "id": "ypsilon",
+   "gross": "Υ",
+   "klein": "υ",
+   "name": "Ypsilon",
+   "ord": 20,
+   "aehnlich": [
+    "ny",
+    "gamma"
+   ],
+   "auch": [
+    "Upsilon"
+   ]
+  },
+  {
+   "id": "phi",
+   "gross": "Φ",
+   "klein": "φ",
+   "name": "Phi",
+   "ord": 21,
+   "aehnlich": [
+    "psi",
+    "theta"
+   ]
+  },
+  {
+   "id": "chi",
+   "gross": "Χ",
+   "klein": "χ",
+   "name": "Chi",
+   "ord": 22,
+   "aehnlich": [
+    "kappa",
+    "lambda"
+   ]
+  },
+  {
+   "id": "psi",
+   "gross": "Ψ",
+   "klein": "ψ",
+   "name": "Psi",
+   "ord": 23,
+   "aehnlich": [
+    "phi",
+    "ypsilon"
+   ]
+  },
+  {
+   "id": "omega",
+   "gross": "Ω",
+   "klein": "ω",
+   "name": "Omega",
+   "ord": 24,
+   "aehnlich": [
+    "pi",
+    "omikron"
+   ]
+  }
+ ]
+}

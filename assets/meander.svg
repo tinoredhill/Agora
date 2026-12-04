@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="30" viewBox="0 0 28 30" fill="none">
+  <!--
+    Greek-key meander matching Tino's reference (maeander_tino.png).
+    Square spiral, ~3 inward turns with a centre G-hook; units joined
+    by the baseline; separate top bar with one gap; stroke = gap = 2.
+    Seamless tile: period 14 modules (7 strokes + 6 inner gaps + 1 inter-unit gap).
+    One continuous stroke through the band (the hook is a tight mid-path turn).
+  -->
+  <path d="M0 1 H28"
+        stroke="#B8963E" stroke-width="2" stroke-linecap="butt"/>
+  <path d="M0 29 H21 V9 H5 V21 H13 V17 H9 V13 H17 V25 H1 V5 H25 V29 H28"
+        stroke="#B8963E" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt"
+        stroke-miterlimit="8" fill="none"/>
+</svg>

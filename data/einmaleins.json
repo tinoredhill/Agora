@@ -1,0 +1,222 @@
+{
+ "format": 1,
+ "id": "einmaleins",
+ "kurz": "ex",
+ "titel": "Einmaleins",
+ "farbe": "petrol",
+ "saeule": "petrol",
+ "symbol": {
+  "text": "×",
+  "art": "cinzel-gross"
+ },
+ "art": "generator",
+ "generator": {
+  "typ": "einmaleins",
+  "tauschen": true
+ },
+ "zaehlwort": "Reihen",
+ "zaehlwert": 9,
+ "zeitSek": 8,
+ "richtungen": {
+  "vor": {
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "rechnen"
+    ],
+    [
+     "rechnen"
+    ]
+   ],
+   "frage": {
+    "auswahl": "Wie viel ist {aufgabe}?",
+    "rechnen": "Wie viel ist {aufgabe}?"
+   }
+  }
+ },
+ "extras": [
+  "paare",
+  "reihenfolge"
+ ],
+ "levels": [
+  {
+   "nr": 1,
+   "typ": "neu",
+   "karten": [
+    "2a",
+    "2b",
+    "5a",
+    "5b",
+    "10"
+   ],
+   "label": "×2  ×5  ×10"
+  },
+  {
+   "nr": 2,
+   "typ": "neu",
+   "karten": [
+    "3a",
+    "3b",
+    "4a",
+    "4b"
+   ],
+   "label": "×3  ×4"
+  },
+  {
+   "nr": 3,
+   "typ": "neu",
+   "karten": [
+    "6a",
+    "6b",
+    "7a",
+    "7b"
+   ],
+   "label": "×6  ×7"
+  },
+  {
+   "nr": 4,
+   "typ": "neu",
+   "karten": [
+    "8a",
+    "8b",
+    "9a",
+    "9b"
+   ],
+   "label": "×8  ×9"
+  },
+  {
+   "nr": 5,
+   "typ": "gemischt",
+   "proRunde": 12,
+   "label": "Alle gemischt"
+  },
+  {
+   "nr": 6,
+   "typ": "spartaner",
+   "label": "Spartaner-Modus"
+  }
+ ],
+ "karten": [
+  {
+   "id": "2a",
+   "reihe": 2,
+   "von": 1,
+   "bis": 5,
+   "name": "2er-Reihe (1–5)"
+  },
+  {
+   "id": "2b",
+   "reihe": 2,
+   "von": 6,
+   "bis": 10,
+   "name": "2er-Reihe (6–10)"
+  },
+  {
+   "id": "5a",
+   "reihe": 5,
+   "von": 1,
+   "bis": 5,
+   "name": "5er-Reihe (1–5)"
+  },
+  {
+   "id": "5b",
+   "reihe": 5,
+   "von": 6,
+   "bis": 10,
+   "name": "5er-Reihe (6–10)"
+  },
+  {
+   "id": "10",
+   "reihe": 10,
+   "von": 1,
+   "bis": 10,
+   "name": "10er-Reihe"
+  },
+  {
+   "id": "3a",
+   "reihe": 3,
+   "von": 1,
+   "bis": 5,
+   "name": "3er-Reihe (1–5)"
+  },
+  {
+   "id": "3b",
+   "reihe": 3,
+   "von": 6,
+   "bis": 10,
+   "name": "3er-Reihe (6–10)"
+  },
+  {
+   "id": "4a",
+   "reihe": 4,
+   "von": 1,
+   "bis": 5,
+   "name": "4er-Reihe (1–5)"
+  },
+  {
+   "id": "4b",
+   "reihe": 4,
+   "von": 6,
+   "bis": 10,
+   "name": "4er-Reihe (6–10)"
+  },
+  {
+   "id": "6a",
+   "reihe": 6,
+   "von": 1,
+   "bis": 5,
+   "name": "6er-Reihe (1–5)"
+  },
+  {
+   "id": "6b",
+   "reihe": 6,
+   "von": 6,
+   "bis": 10,
+   "name": "6er-Reihe (6–10)"
+  },
+  {
+   "id": "7a",
+   "reihe": 7,
+   "von": 1,
+   "bis": 5,
+   "name": "7er-Reihe (1–5)"
+  },
+  {
+   "id": "7b",
+   "reihe": 7,
+   "von": 6,
+   "bis": 10,
+   "name": "7er-Reihe (6–10)"
+  },
+  {
+   "id": "8a",
+   "reihe": 8,
+   "von": 1,
+   "bis": 5,
+   "name": "8er-Reihe (1–5)"
+  },
+  {
+   "id": "8b",
+   "reihe": 8,
+   "von": 6,
+   "bis": 10,
+   "name": "8er-Reihe (6–10)"
+  },
+  {
+   "id": "9a",
+   "reihe": 9,
+   "von": 1,
+   "bis": 5,
+   "name": "9er-Reihe (1–5)"
+  },
+  {
+   "id": "9b",
+   "reihe": 9,
+   "von": 6,
+   "bis": 10,
+   "name": "9er-Reihe (6–10)"
+  }
+ ]
+}
