@@ -974,7 +974,8 @@ button.gruppe { min-height: 116px; padding: 10px 8px; border-radius: 14px; backg
 .temple .pediment { width: min(264px, calc(100% - 78px)); height: auto; }
 .temple .stylobate { width: min(342px, 100%); height: auto; }
 /* Tastatur offen: unten kein Sicherheitsabstand (die Tastatur deckt ihn) */
-.phone.tastatur .screen { bottom: 0; padding-bottom: 8px; }
+.phone.tastatur .screen { bottom: 0; padding-bottom: 12px; }
+.phone.tastatur .home-indicator { display: none !important; }
 .phone.tastatur.eng .lambda-chip { display: none; }
 .phone.tastatur.eng .prompt .ask { font-size: 21px; margin-bottom: 0; }
 .phone.tastatur.eng .prompt .ask .el { font-size: 26px; }

@@ -84,6 +84,18 @@
     RUNDE = Agora.baueRunde(STAND, THEMA, Agora.jetzt());
     zeigeAufgabe();
   }
+  /* «Level» in der Leiste = Inhalts-Level wie auf der Themenseite (nicht die Leiter-Stufe 0/1/2).
+     Der Helm bedeutet nur die zeitgesteuerte Form, nicht das Level «Spartaner-Modus». */
+  function leisteTitel(p, runde) {
+    const l = runde.level != null ? p.levels.find(x => x.nr === runde.level) : null;
+    if (l) {
+      const name = l.el ? `<span class="el">${esc(l.label)}</span>` : esc(l.label);
+      return `Level ${l.nr} · ${name}`;
+    }
+    if (runde.typ === 'wiederholen') return 'Wiederholen';
+    if (runde.typ === 'spartaner') return 'Spartaner-Modus';
+    return esc(p.titel);
+  }
   function stopTimer() { clearTimeout(weiterTimer); weiterTimer = 0; clearTimeout(zeitTimer); zeitTimer = 0; const zb = $('zeitbalken').firstElementChild; zb.style.transition = 'none'; }
   function zeigeAufgabe() {
     stopTimer();
@@ -92,9 +104,8 @@
     beantwortet = false;
     AUFGABE = Agora.aufgabe(STAND, THEMA, RUNDE.items[RUNDE.idx]);
     const p = THEMA, n = RUNDE.idx + 1, m = RUNDE.items.length;
-    const art = RUNDE.typ === 'spartaner' && RUNDE.level == null ? 'Spartaner' : RUNDE.typ === 'wiederholen' ? 'Wiederholen' : 'Level ' + RUNDE.level;
     const zeit = AUFGABE.zeit;
-    $('wo').innerHTML = (zeit ? G.helm : '') + `<span>${esc(art)} · ${esc(p.titel)}</span>`;
+    $('wo').innerHTML = (zeit ? G.helm : '') + `<span data-testid="leiste-titel">${leisteTitel(p, RUNDE)}</span>`;
     $('zaehler').textContent = `${n} von ${m}`;
     $('balken').style.width = (n / m * 100).toFixed(3) + '%';
     $('zeitbalken').hidden = !zeit;
