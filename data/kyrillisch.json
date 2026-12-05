@@ -21,7 +21,8 @@
   "vor": {
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "eintippen"
@@ -32,7 +33,8 @@
    ],
    "frage": {
     "auswahl": "Wie klingt {z}?",
-    "eintippen": "Wie klingt {z}? (Umschrift)"
+    "eintippen": "Wie klingt {z}? (Umschrift)",
+    "hoeren": "Welcher Buchstabe wurde genannt?"
    },
    "frageWort": {
     "auswahl": "Wie liest man {z}?",
@@ -41,8 +43,8 @@
   }
  },
  "extras": [
-  "paare",
-  "reihenfolge"
+  "memory",
+  "wort"
  ],
  "quellen": "Umschrift nach Duden (de.wikipedia «Kyrillisches Alphabet», Abschnitt Russisch); Wörter: Wiktionary; Ton: Wikimedia Commons, Cherus, CC BY-SA 3.0",
  "levels": [
@@ -173,7 +175,11 @@
    "wort": "арбуз",
    "wortUmschrift": "arbus",
    "wortDe": "Wassermelone",
-   "audio": "assets/ton/ky/01.m4a"
+   "audio": "assets/ton/ky/01.m4a",
+   "klang": [
+    "ya",
+    "o"
+   ]
   },
   {
    "id": "b",
@@ -189,7 +195,11 @@
    "wort": "банан",
    "wortUmschrift": "banan",
    "wortDe": "Banane",
-   "audio": "assets/ton/ky/02.m4a"
+   "audio": "assets/ton/ky/02.m4a",
+   "klang": [
+    "p",
+    "v"
+   ]
   },
   {
    "id": "v",
@@ -208,6 +218,10 @@
    "audio": "assets/ton/ky/03.m4a",
    "auch": [
     "v"
+   ],
+   "klang": [
+    "b",
+    "f"
    ]
   },
   {
@@ -224,7 +238,11 @@
    "wort": "гора",
    "wortUmschrift": "gora",
    "wortDe": "Berg",
-   "audio": "assets/ton/ky/04.m4a"
+   "audio": "assets/ton/ky/04.m4a",
+   "klang": [
+    "k",
+    "d"
+   ]
   },
   {
    "id": "d",
@@ -240,7 +258,11 @@
    "wort": "дом",
    "wortUmschrift": "dom",
    "wortDe": "Haus",
-   "audio": "assets/ton/ky/05.m4a"
+   "audio": "assets/ton/ky/05.m4a",
+   "klang": [
+    "t",
+    "b"
+   ]
   },
   {
    "id": "e",
@@ -256,7 +278,11 @@
    "wort": "еда",
    "wortUmschrift": "jeda",
    "wortDe": "Essen",
-   "audio": "assets/ton/ky/06.m4a"
+   "audio": "assets/ton/ky/06.m4a",
+   "klang": [
+    "eh",
+    "yo"
+   ]
   },
   {
    "id": "yo",
@@ -272,7 +298,11 @@
    "wort": "ёж",
    "wortUmschrift": "josch",
    "wortDe": "Igel",
-   "audio": "assets/ton/ky/07.m4a"
+   "audio": "assets/ton/ky/07.m4a",
+   "klang": [
+    "e",
+    "yu"
+   ]
   },
   {
    "id": "zh",
@@ -291,7 +321,8 @@
    "audio": "assets/ton/ky/08.m4a",
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "auswahl"
@@ -299,6 +330,10 @@
     [
      "auswahl"
     ]
+   ],
+   "klang": [
+    "sh",
+    "z"
    ]
   },
   {
@@ -318,7 +353,8 @@
    "audio": "assets/ton/ky/09.m4a",
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "auswahl"
@@ -326,6 +362,10 @@
     [
      "auswahl"
     ]
+   ],
+   "klang": [
+    "s",
+    "ts"
    ]
   },
   {
@@ -342,7 +382,11 @@
    "wort": "игра",
    "wortUmschrift": "igra",
    "wortDe": "Spiel",
-   "audio": "assets/ton/ky/10.m4a"
+   "audio": "assets/ton/ky/10.m4a",
+   "klang": [
+    "j",
+    "y"
+   ]
   },
   {
    "id": "j",
@@ -361,7 +405,8 @@
    "audio": "assets/ton/ky/11.m4a",
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "auswahl"
@@ -369,6 +414,10 @@
     [
      "auswahl"
     ]
+   ],
+   "klang": [
+    "i",
+    "y"
    ]
   },
   {
@@ -385,7 +434,11 @@
    "wort": "кот",
    "wortUmschrift": "kot",
    "wortDe": "Kater",
-   "audio": "assets/ton/ky/12.m4a"
+   "audio": "assets/ton/ky/12.m4a",
+   "klang": [
+    "kh",
+    "g"
+   ]
   },
   {
    "id": "l",
@@ -401,7 +454,11 @@
    "wort": "лампа",
    "wortUmschrift": "lampa",
    "wortDe": "Lampe",
-   "audio": "assets/ton/ky/13.m4a"
+   "audio": "assets/ton/ky/13.m4a",
+   "klang": [
+    "m",
+    "n"
+   ]
   },
   {
    "id": "m",
@@ -417,7 +474,11 @@
    "wort": "мама",
    "wortUmschrift": "mama",
    "wortDe": "Mama",
-   "audio": "assets/ton/ky/14.m4a"
+   "audio": "assets/ton/ky/14.m4a",
+   "klang": [
+    "n",
+    "l"
+   ]
   },
   {
    "id": "n",
@@ -433,7 +494,11 @@
    "wort": "нос",
    "wortUmschrift": "nos",
    "wortDe": "Nase",
-   "audio": "assets/ton/ky/15.m4a"
+   "audio": "assets/ton/ky/15.m4a",
+   "klang": [
+    "m",
+    "l"
+   ]
   },
   {
    "id": "o",
@@ -449,7 +514,11 @@
    "wort": "окно",
    "wortUmschrift": "okno",
    "wortDe": "Fenster",
-   "audio": "assets/ton/ky/16.m4a"
+   "audio": "assets/ton/ky/16.m4a",
+   "klang": [
+    "a",
+    "u"
+   ]
   },
   {
    "id": "p",
@@ -465,7 +534,11 @@
    "wort": "папа",
    "wortUmschrift": "papa",
    "wortDe": "Papa",
-   "audio": "assets/ton/ky/17.m4a"
+   "audio": "assets/ton/ky/17.m4a",
+   "klang": [
+    "b",
+    "t"
+   ]
   },
   {
    "id": "r",
@@ -481,7 +554,11 @@
    "wort": "рука",
    "wortUmschrift": "ruka",
    "wortDe": "Hand, Arm",
-   "audio": "assets/ton/ky/18.m4a"
+   "audio": "assets/ton/ky/18.m4a",
+   "klang": [
+    "l",
+    "s"
+   ]
   },
   {
    "id": "s",
@@ -497,7 +574,11 @@
    "wort": "сок",
    "wortUmschrift": "sok",
    "wortDe": "Saft",
-   "audio": "assets/ton/ky/19.m4a"
+   "audio": "assets/ton/ky/19.m4a",
+   "klang": [
+    "z",
+    "f"
+   ]
   },
   {
    "id": "t",
@@ -513,7 +594,11 @@
    "wort": "торт",
    "wortUmschrift": "tort",
    "wortDe": "Torte",
-   "audio": "assets/ton/ky/20.m4a"
+   "audio": "assets/ton/ky/20.m4a",
+   "klang": [
+    "d",
+    "p"
+   ]
   },
   {
    "id": "u",
@@ -529,7 +614,11 @@
    "wort": "утро",
    "wortUmschrift": "utro",
    "wortDe": "Morgen",
-   "audio": "assets/ton/ky/21.m4a"
+   "audio": "assets/ton/ky/21.m4a",
+   "klang": [
+    "yu",
+    "o"
+   ]
   },
   {
    "id": "f",
@@ -545,7 +634,11 @@
    "wort": "флаг",
    "wortUmschrift": "flag",
    "wortDe": "Fahne, Flagge",
-   "audio": "assets/ton/ky/22.m4a"
+   "audio": "assets/ton/ky/22.m4a",
+   "klang": [
+    "v",
+    "s"
+   ]
   },
   {
    "id": "kh",
@@ -564,6 +657,10 @@
    "audio": "assets/ton/ky/23.m4a",
    "auch": [
     "kh"
+   ],
+   "klang": [
+    "k",
+    "sh"
    ]
   },
   {
@@ -583,6 +680,10 @@
    "audio": "assets/ton/ky/24.m4a",
    "auch": [
     "ts"
+   ],
+   "klang": [
+    "z",
+    "ch"
    ]
   },
   {
@@ -599,7 +700,11 @@
    "wort": "чай",
    "wortUmschrift": "tschai",
    "wortDe": "Tee",
-   "audio": "assets/ton/ky/25.m4a"
+   "audio": "assets/ton/ky/25.m4a",
+   "klang": [
+    "sh",
+    "ts"
+   ]
   },
   {
    "id": "sh",
@@ -615,7 +720,11 @@
    "wort": "школа",
    "wortUmschrift": "schkola",
    "wortDe": "Schule",
-   "audio": "assets/ton/ky/26.m4a"
+   "audio": "assets/ton/ky/26.m4a",
+   "klang": [
+    "shch",
+    "zh"
+   ]
   },
   {
    "id": "shch",
@@ -634,10 +743,15 @@
    "audio": "assets/ton/ky/27.m4a",
    "auch": [
     "stsch"
+   ],
+   "klang": [
+    "sh",
+    "ch"
    ]
   },
   {
-   "id": "hard", "ablenker": false,
+   "id": "hard",
+   "ablenker": false,
    "gross": "Ъ",
    "klein": "ъ",
    "name": "Härtezeichen",
@@ -653,7 +767,8 @@
    "audio": "assets/ton/ky/28.m4a",
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "auswahl"
@@ -661,6 +776,9 @@
     [
      "auswahl"
     ]
+   ],
+   "klang": [
+    "soft"
    ]
   },
   {
@@ -677,10 +795,15 @@
    "wort": "сыр",
    "wortUmschrift": "syr",
    "wortDe": "Käse",
-   "audio": "assets/ton/ky/29.m4a"
+   "audio": "assets/ton/ky/29.m4a",
+   "klang": [
+    "i",
+    "j"
+   ]
   },
   {
-   "id": "soft", "ablenker": false,
+   "id": "soft",
+   "ablenker": false,
    "gross": "Ь",
    "klein": "ь",
    "name": "Weichheitszeichen",
@@ -696,7 +819,8 @@
    "audio": "assets/ton/ky/30.m4a",
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "auswahl"
@@ -704,6 +828,9 @@
     [
      "auswahl"
     ]
+   ],
+   "klang": [
+    "hard"
    ]
   },
   {
@@ -720,7 +847,11 @@
    "wort": "это",
    "wortUmschrift": "eto",
    "wortDe": "das, dies",
-   "audio": "assets/ton/ky/31.m4a"
+   "audio": "assets/ton/ky/31.m4a",
+   "klang": [
+    "e",
+    "a"
+   ]
   },
   {
    "id": "yu",
@@ -736,7 +867,11 @@
    "wort": "юбка",
    "wortUmschrift": "jubka",
    "wortDe": "Rock (Kleid)",
-   "audio": "assets/ton/ky/32.m4a"
+   "audio": "assets/ton/ky/32.m4a",
+   "klang": [
+    "u",
+    "ya"
+   ]
   },
   {
    "id": "ya",
@@ -752,7 +887,11 @@
    "wort": "яблоко",
    "wortUmschrift": "jabloko",
    "wortDe": "Apfel",
-   "audio": "assets/ton/ky/33.m4a"
+   "audio": "assets/ton/ky/33.m4a",
+   "klang": [
+    "a",
+    "yu"
+   ]
   },
   {
    "id": "w-da",
@@ -850,5 +989,28 @@
    "aehnlich": [],
    "wortDe": "Borschtsch (Randensuppe)"
   }
- ]
+ ],
+ "doppel": [
+  [
+   "ж",
+   "ш"
+  ],
+  [
+   "з",
+   "с"
+  ],
+  [
+   "е",
+   "э"
+  ],
+  [
+   "и",
+   "й"
+  ],
+  [
+   "ъ",
+   "ь"
+  ]
+ ],
+ "uebungen": "Übungen: Karten · Hören · Memory · Wort"
 }

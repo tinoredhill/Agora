@@ -6,7 +6,7 @@
   let PAKETE = [], STAND = null, VIEW = 'start', THEMA = null, RUNDE = null, AUFGABE = null, ENDE = null;
   let weiterTimer = 0, zeitTimer = 0, zeitStart = 0, beantwortet = false, IMPORT = null, toastTimer = 0;
   let tastenWert = '', gedreht = false, tonHinweisGezeigt = false, tonProblem = false, audioCtx = null, rauschen = null;
-  const T = { autoWeiterMs: 700, flipMs: 220, festeMs: null, tonStartMs: 2000 };
+  const T = { autoWeiterMs: 700, flipMs: 220, festeMs: null, tonStartMs: 2000, memoryMs: 900 };
 
   function esc(s) { return String(s == null ? '' : s).replace(/\u00df/g, 'ss').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
   function paketVon(id) { return PAKETE.find(p => p.id === id); }
@@ -99,6 +99,7 @@
     });
     h += G.stylobat;
     $('tempel').innerHTML = h;
+    $('themaUeb').textContent = p.uebungen || '';
     $('btnWeiter').textContent = ts.meister ? 'Wiederholen' : 'Weiterlernen';
   }
 
@@ -138,7 +139,7 @@
     const f = $('aufgabe');
     f.innerHTML = '';
     f.dataset.form = AUFGABE.art === 'pruefen' ? AUFGABE.form : AUFGABE.art;
-    ({ kaertchen: maleKaertchen, pruefen: malePruefen, paare: malePaare, reihenfolge: maleReihenfolge, lueckentext: maleLuecken, gruppieren: maleGruppieren })[AUFGABE.art](f);
+    ({ kaertchen: maleKaertchen, pruefen: malePruefen, memory: maleMemory, wort: maleWort, lueckentext: maleLuecken, gruppieren: maleGruppieren })[AUFGABE.art](f);
     zeigeView('lernen');
     if (zeit) starteZeit();
   }
@@ -236,12 +237,36 @@
   function tonHinweisHtml() {
     const zeigen = !tonHinweisGezeigt || tonProblem;
     if (!zeigen) return '';
-    tonHinweisGezeigt = true;
+    tonHinweisGezeigt = true; window.__tonHinweise = (window.__tonHinweise || 0) + 1;
     return `<p class="ton-hinweis${tonProblem ? ' stark' : ''}" id="tonHinweis" data-testid="ton-hinweis">Kein Ton? Lautlos-Schalter prüfen</p>`;
   }
   function hoerKnopf(a) { return `<button class="lambda-chip hoeren" type="button" id="btnHoeren" data-testid="hoeren">${LAUTSPRECHER}Anhören</button>`; }
   function abspielen(a) {
-    sprich(a.sprich, THEMA.stimme, { rate: a.rate, klang: a.klang, ende: () => { if (AUFGABE === a && !a.gehoert) { a.gehoert = true; a.t0 = Date.now(); } } });
+    const gespielt = () => {
+      if (AUFGABE !== a) return;
+      if (!a.gehoert) { a.gehoert = true; a.t0 = Date.now(); }
+      const k = $('btnHoeren'); if (k && k.lastChild && k.lastChild.nodeType === 3) k.lastChild.textContent = 'Nochmals hören';   // Wiederholen-Knopf
+    };
+    if (a.audio) { spieleTon(a.audio, a.sprichErsatz, THEMA.stimme).then(ok => { if (ok) gespielt(); else ohneTon(a); }); return; }
+    const ok = sprich(a.sprich, a.hoerLangs || THEMA.stimme, { rate: a.rate, klang: a.klang, ende: gespielt, fehler: () => ohneTon(a) });
+    if (!ok) ohneTon(a);
+  }
+  /* v1f: Hör-Aufgabe ohne Ton (keine Stimme, Fehler beim Abspielen): dieselbe Karte als Auswahl, keine Wertung als Fehler */
+  function ohneTon(a) {
+    if (AUFGABE !== a || beantwortet || a.art !== 'pruefen' || a.form !== 'hoeren' || THEMA.art === 'funk' || !RUNDE) return;
+    AUFGABE = Agora.aufgabe(STAND, THEMA, Object.assign({}, RUNDE.items[RUNDE.idx], { ohneTon: true }));
+    const f = $('aufgabe'); f.innerHTML = ''; f.dataset.form = AUFGABE.form; malePruefen(f);
+    window.__ohneTon = (window.__ohneTon || 0) + 1;
+  }
+  /* Welche Themen eine passende Stimme haben (Flieger Englisch, Griechisch Deutsch). Leere Liste = noch unbekannt → erlaubt. */
+  function stimmenPruefen() {
+    const da = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    const vs = da ? (speechSynthesis.getVoices() || []) : [];
+    for (const p of PAKETE) {
+      const langs = p.art === 'buchstaben' ? p.stimme : p.hoerStimme;
+      if (!langs) continue;
+      Agora.setzeStimme(p.id, da && (!vs.length || !!stimmeWaehlen(langs)));
+    }
   }
   /* v1e: EIN Eingabefeld für die ganze Sitzung. iOS öffnet die Tastatur nur bei focus() synchron in einer Nutzergeste;
      darum wird dasselbe Element in jede Eintipp-Karte eingesetzt und im Tap-/Enter-Handler sofort fokussiert. */
@@ -385,32 +410,73 @@
     if (fehler === 0) autoWeiter(); weiterKnopf();
   }
   function ruettel(el) { el.classList.remove('ruettel'); void el.offsetWidth; el.classList.add('ruettel'); }
-  function malePaare(f) {
-    const a = AUFGABE, by = {}; a.paare.forEach(p => { by[p.id] = p; });
-    let links = null, fehler = 0, fertig = 0;
-    const zeilen = a.links.map((id, i) => `<button class="choice${a.linksEl ? ' el' : ''}" type="button" data-seite="l" data-id="${esc(id)}" data-testid="paar-l-${i}">${esc(by[id].links)}</button>` +
-      `<button class="choice" type="button" data-seite="r" data-id="${esc(a.rechts[i])}" data-testid="paar-r-${i}">${esc(by[a.rechts[i]].rechts)}</button>`).join('');
-    f.innerHTML = promptHtml(a) + `<div class="paare" data-testid="paare">${zeilen}</div><p class="rueckmeldung" id="rueck"></p>` + aktion();
+  /* v1f Memory (Massstab 17.3): verdeckte Kacheln, zwei aufdecken; Fehler = vermeidbarer Fehlgriff (Partner war schon offen) */
+  function maleMemory(f) {
+    const a = AUFGABE; let offen = [], fehler = 0, fertig = 0, sperre = false; const gesehen = new Set();
+    f.innerHTML = promptHtml(a) + `<div class="memory sp${a.spalten}${a.lang ? ' lang' : ''}" style="--zeilen:${Math.ceil(a.kacheln.length / a.spalten)}" data-testid="memory">` +
+      a.kacheln.map((t, i) => `<button class="mkachel" type="button" data-i="${i}" data-id="${esc(t.id)}" data-seite="${t.seite}" data-testid="mk-${i}" aria-label="Verdeckte Karte"><span class="mrueck" aria-hidden="true"></span><span class="mtext${a.aEl && t.seite === 'a' ? ' el' : ''}">${esc(t.text)}</span></button>`).join('') +
+      `</div><p class="rueckmeldung" id="rueck" data-testid="rueckmeldung"></p>` + aktion();
     $('aktion').classList.add('leer');
-    f.querySelectorAll('.paare .choice').forEach(b => b.addEventListener('click', () => {
-      if (beantwortet || b.classList.contains('erledigt')) return;
-      if (b.dataset.seite === 'l') { f.querySelectorAll('[data-seite="l"]').forEach(x => x.classList.remove('gewaehlt')); b.classList.add('gewaehlt'); links = b; return; }
-      if (!links) { ruettel(b); return; }
-      if (links.dataset.id === b.dataset.id) { links.classList.remove('gewaehlt'); links.classList.add('erledigt'); b.classList.add('erledigt'); links = null; if (++fertig === a.paare.length) extraFertig(fehler); }
-      else { fehler++; ruettel(b); }
+    const kacheln = [...f.querySelectorAll('.mkachel')];
+    const zu = (x, y) => { x.classList.remove('offen'); y.classList.remove('offen'); x.setAttribute('aria-label', 'Verdeckte Karte'); y.setAttribute('aria-label', 'Verdeckte Karte'); sperre = false; };
+    kacheln.forEach(b => b.addEventListener('click', () => {
+      if (beantwortet || b.classList.contains('offen') || b.classList.contains('gefunden')) return;
+      if (sperre) { const [x, y] = offen.splice(0); clearTimeout(memoryTimer); zu(x, y); }   // schneller Tipp: altes Paar sofort zu
+      b.classList.add('offen'); b.setAttribute('aria-label', b.textContent); offen.push(b);
+      if (offen.length < 2) return;
+      const [x, y] = offen;
+      if (x.dataset.id === y.dataset.id) {
+        offen = []; x.classList.add('gefunden'); y.classList.add('gefunden'); gesehen.add(x.dataset.i); gesehen.add(y.dataset.i);
+        if (++fertig === a.paare.length) memoryFertig(fehler);
+        return;
+      }
+      const partner = kacheln.find(k => k !== x && k.dataset.id === x.dataset.id);
+      if (partner && gesehen.has(partner.dataset.i)) fehler++;
+      gesehen.add(x.dataset.i); gesehen.add(y.dataset.i);
+      a.fehler = fehler; sperre = true;
+      memoryTimer = setTimeout(() => { if (offen[0] === x) { offen = []; zu(x, y); } }, T.memoryMs);
     }));
   }
-  function maleReihenfolge(f) {
-    const a = AUFGABE; let pos = 0, fehler = 0;
-    f.innerHTML = promptHtml(a) + `<div class="slots" style="--n:${a.teile.length}" data-testid="slots">${a.teile.map(() => `<div class="slot${a.el ? ' el' : ''}"></div>`).join('')}</div>` +
-      `<div class="teile" data-testid="teile">${a.teile.map((t, i) => `<button class="choice${a.el ? ' el' : ''}" type="button" data-id="${esc(t.id)}" data-testid="teil-${i}">${esc(t.text)}</button>`).join('')}</div><p class="rueckmeldung" id="rueck"></p>` + aktion();
-    $('aktion').classList.add('leer');
-    const slots = f.querySelectorAll('.slot');
-    f.querySelectorAll('.teile .choice').forEach(b => b.addEventListener('click', () => {
-      if (beantwortet || b.classList.contains('erledigt')) return;
-      if (b.dataset.id === a.ordnung[pos]) { b.classList.add('erledigt'); slots[pos].textContent = b.textContent; slots[pos].classList.add('voll'); if (++pos === a.ordnung.length) extraFertig(fehler); }
-      else { fehler++; ruettel(b); }
+  let memoryTimer = 0;
+  function memoryFertig(fehler) {
+    const erg = Agora.memoryErgebnis(fehler), info = antworte(erg); if (!info) return;
+    const r = $('rueck');
+    r.className = 'rueckmeldung ' + (erg === 'richtig' ? 'gut' : erg === 'fast' ? 'fast' : 'schlecht');
+    r.textContent = 'Alle Paare gefunden' + (fehler === 0 ? '.' : fehler === 1 ? ' – ein vermeidbarer Fehlgriff.' : ` – ${fehler} vermeidbare Fehlgriffe${erg === 'falsch' ? ', das üben wir nochmals' : ''}.`);
+    if (erg === 'richtig') autoWeiter(); weiterKnopf();
+  }
+  /* v1f Wort zusammensetzen (Massstab 17.4): Kacheln antippen, «Zurück» nimmt die letzte zurück, «Prüfen» wertet */
+  function maleWort(f) {
+    const a = AUFGABE, gebaut = [];
+    const ziel = a.codewoerter ? `<p class="wort-vorgabe" data-testid="wort-vorgabe">${esc(a.wort)}</p>`
+      : `<p class="wort-vorgabe" data-testid="wort-vorgabe">${esc(a.umschrift)}</p>${a.de ? `<p class="wort-de">${esc(a.de)}</p>` : ''}`;
+    f.innerHTML = promptHtml(a) + `<div class="wort-ziel">${ziel}</div>` +
+      `<div class="wort-slots${a.codewoerter ? ' code' : ''}" style="--n:${a.ziel.length}" data-testid="wort-slots">${a.ziel.map(() => `<span class="wslot${a.el ? ' el' : ''}"></span>`).join('')}</div>` +
+      `<div class="wort-kacheln${a.codewoerter ? ' code' : ''}" data-testid="wort-kacheln">${a.kacheln.map((t, i) => `<button class="choice wk${a.el ? ' el' : ''}" type="button" data-id="${t.id}" data-z="${esc(t.z)}" data-testid="wk-${i}">${esc(t.text)}</button>`).join('')}</div>` +
+      `<p class="rueckmeldung" id="rueck" data-testid="rueckmeldung"></p>` +
+      aktion(`<button class="btn-ghost" type="button" id="btnWortZurueck" data-testid="wort-zurueck" disabled>Zurück</button><button class="btn-primary" type="button" id="btnPruefen" data-testid="pruefen" disabled>Prüfen</button>`);
+    const slots = [...f.querySelectorAll('.wslot')];
+    const male = () => {
+      slots.forEach((s_, i) => { s_.textContent = gebaut[i] ? gebaut[i].textContent : ''; s_.classList.toggle('voll', !!gebaut[i]); });
+      $('btnWortZurueck').disabled = !gebaut.length || beantwortet; $('btnPruefen').disabled = gebaut.length !== a.ziel.length || beantwortet;
+      a.gebaut = gebaut.map(b => b.dataset.z);
+    };
+    f.querySelectorAll('.wk').forEach(b => b.addEventListener('click', () => {
+      if (beantwortet || b.classList.contains('erledigt') || gebaut.length >= a.ziel.length) return;
+      b.classList.add('erledigt'); gebaut.push(b); male();
     }));
+    $('btnWortZurueck').addEventListener('click', () => { if (beantwortet || !gebaut.length) return; gebaut.pop().classList.remove('erledigt'); male(); });
+    $('btnPruefen').addEventListener('click', () => {
+      if (beantwortet || gebaut.length !== a.ziel.length) return;
+      const erg = Agora.wortErgebnis(THEMA, a, gebaut.map(b => b.dataset.z)), info = antworte(erg); if (!info) return;
+      slots.forEach((s_, i) => s_.classList.add(gebaut[i].dataset.z === a.ziel[i] ? 'gut' : 'schlecht'));
+      f.querySelectorAll('.wk').forEach(b => b.classList.add('gesperrt'));
+      const r = $('rueck'), loes = a.codewoerter ? a.ziel.map(z => (a.kacheln.find(t => t.z === z) || {}).text).join(' · ') : a.wort;
+      r.className = 'rueckmeldung ' + (erg === 'richtig' ? 'gut' : erg === 'fast' ? 'fast' : 'schlecht');
+      r.innerHTML = erg === 'richtig' ? 'Richtig.' : erg === 'fast' ? `Gleiche Umschrift – geschrieben wird es <span class="${a.el ? 'el' : ''}">${esc(loes)}</span>.` : `Richtig wäre: <span class="${a.el ? 'el' : ''}">${esc(loes)}</span>`;
+      if (erg === 'richtig') autoWeiter(); weiterKnopf();
+    });
+    male();
   }
   function maleLuecken(f) {
     const a = AUFGABE; let pos = 0, fehler = 0;
@@ -549,7 +615,7 @@
       const pruef = setTimeout(() => { if (!gestartet) tonHinweisStark(); }, T.tonStartMs);
       u.onstart = () => { gestartet = true; clearTimeout(pruef); };
       u.onend = () => { gestartet = true; clearTimeout(pruef); klangStopp(); if (opt.ende) opt.ende(); };
-      u.onerror = () => { clearTimeout(pruef); klangStopp(); tonHinweisStark(); if (opt.ende) opt.ende(); };
+      u.onerror = () => { clearTimeout(pruef); klangStopp(); tonHinweisStark(); if (opt.fehler) opt.fehler(); else if (opt.ende) opt.ende(); };
       if (opt.klang) klangStart(String(text).length * 75 / (opt.rate || 1));
       speechSynthesis.speak(u);
       return true;
@@ -664,7 +730,8 @@
     maleStart(); zeigeView('start');
     document.documentElement.dataset.bereit = '1';
     if ('serviceWorker' in navigator && !window.__agoraKeinSW) navigator.serviceWorker.register('sw.js').catch(() => {});
-    if (window.speechSynthesis) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+    if (window.speechSynthesis) try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => stimmenPruefen(); } catch (e) {}
+    stimmenPruefen();
   }
 
   /* ---------- Test-Schnittstelle (nur lesend/steuernd, keine Daten von aussen) ---------- */

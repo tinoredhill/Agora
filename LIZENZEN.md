@@ -44,3 +44,27 @@ Agora «Keine russische Stimme auf diesem Gerät» statt falsch vorzulesen.
   (inkl. Fussnoten zu е/ё, ж, й, ь, ъ, кс, с zwischen Vokalen).
 - Wörter und Bedeutungen: Wiktionary (en, russische Einträge; de, wo vorhanden). Übersetzungen in Schweizer Schreibweise.
 - Laut-Hinweise selbst formuliert nach den IPA-Angaben ebd.
+
+## v1f – Übungen Hören, Memory, Wort zusammensetzen
+
+### Griechisch hören
+Es gibt auf Wikimedia Commons keine vollständige, sauber lizenzierte Reihe der griechischen Buchstabennamen (gesucht:
+Lingua Libre «ell», Dateien «El-*.ogg», Volltext). Darum spricht die **deutsche Stimme des Geräts** (de-CH, de-DE, de) die in
+Agora gelernten deutschen Namen (Alpha, Beta … My als «Mü», Ny als «Nü»). Eine griechische Stimme (el-GR) würde die
+neugriechischen Namen sprechen (vita, ita, ipsilon), die hier nicht gelernt werden. Gibt es keine deutsche Stimme oder schlägt
+das Abspielen fehl, erscheint dieselbe Karte als Auswahl, ohne Fehlerwertung. Keine Tondateien, keine fremden Aufnahmen.
+
+### Kyrillisch hören
+Dieselben 33 Commons-Aufnahmen wie oben (Cherus, CC BY-SA 3.0). Sie sprechen den Buchstabennamen; die Aufgabe heisst darum
+«Welcher Buchstabe wurde genannt?».
+
+### Wörter für «Wort zusammensetzen»
+- Kyrillisch: die schon geprüften Beispielwörter und Wortkarten (Wiktionary, Umschrift nach Duden), keine neuen Wörter.
+- Griechisch: 18 Alltagswörter, jedes einzeln geprüft im englischen Wiktionary (en.wiktionary.org, Eintrag des Worts in
+  Kleinschreibung mit Akzent, z. B. «γάλα»; Quelle je Wort in `data/griechisch.json`, Feld `quelle`). Gezeigt in Versalien
+  ohne Akzent, wie im Griechischen üblich (Wikipedia en «Greek diacritics»: «In uppercase (all-caps), accents and breathings
+  are eliminated»). Umschrift nach ELOT 743 / ISO 843 (Wikipedia en «Romanization of Greek»).
+- Fliegeralphabet: 26 deutsche Alltagswörter aus A–Z, Codewörter nach ICAO Annex 10 (wie bisher).
+
+### Funk-Memory
+Ziffer ↔ Aussprache nach ICAO Annex 10, Band II, 5.2.1.4.3.1; Wert ↔ Phraseologie nach ICAO Doc 9432 (Regeln wie in v1d).

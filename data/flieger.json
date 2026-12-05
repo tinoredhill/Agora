@@ -39,8 +39,8 @@
   }
  },
  "extras": [
-  "paare",
-  "reihenfolge"
+  "memory",
+  "wort"
  ],
  "levels": [
   {
@@ -463,5 +463,86 @@
     "Zigzag"
    ]
   }
- ]
+ ],
+ "bauWoerter": [
+  {
+   "wort": "BAD"
+  },
+  {
+   "wort": "EBBE"
+  },
+  {
+   "wort": "CHEF"
+  },
+  {
+   "wort": "DACH"
+  },
+  {
+   "wort": "BACH"
+  },
+  {
+   "wort": "FACH"
+  },
+  {
+   "wort": "JAGD"
+  },
+  {
+   "wort": "EICHE"
+  },
+  {
+   "wort": "FEIGE"
+  },
+  {
+   "wort": "MILCH"
+  },
+  {
+   "wort": "NEBEL"
+  },
+  {
+   "wort": "MOND"
+  },
+  {
+   "wort": "LAND"
+  },
+  {
+   "wort": "HONIG"
+  },
+  {
+   "wort": "KINO"
+  },
+  {
+   "wort": "PILOT"
+  },
+  {
+   "wort": "PISTE"
+  },
+  {
+   "wort": "STERN"
+  },
+  {
+   "wort": "HOTEL"
+  },
+  {
+   "wort": "RADAR"
+  },
+  {
+   "wort": "TRAM"
+  },
+  {
+   "wort": "TAXI"
+  },
+  {
+   "wort": "FLUG"
+  },
+  {
+   "wort": "ZUG"
+  },
+  {
+   "wort": "WIND"
+  },
+  {
+   "wort": "VOGEL"
+  }
+ ],
+ "uebungen": "Übungen: Karten · Hören · Memory · Buchstabieren"
 }

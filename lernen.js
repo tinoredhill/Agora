@@ -157,15 +157,81 @@
     while (a < alte.length) out.push({ art: 'pruefen', key: alte[a++].key, neu: false });
     return out;
   }
-  function extrasAnhaengen(items, paket, ts, keys) {
-    const pool = keys.filter(k => einheit(paket, k).richtung === 'vor');
+  /* ---------- v1f: Extras Memory und Wort (Massstab 17.3–17.5); «Reihenfolge» und alte «Paare» entfernt ---------- */
+  function memoryGruppe(paket, k) { return paket.art === 'funk' ? k.typ : (k.gruppe || ''); }
+  function memoryTauglich(paket, k) { return paket.art !== 'funk' || k.typ === 'ziffer' || k.typ === 'wert'; }
+  function memoryItem(paket, ts, level, keys, neueKeys) {
+    const vorKey = k => schluessel(paket, k, 'vor');
+    const bekannt = k => eingefuehrt(ts, vorKey(k)) || neueKeys.has(vorKey(k));
+    let karten = [];
+    const dazu = k => { if (k && memoryTauglich(paket, k) && !karten.includes(k)) karten.push(k); };
+    if (level && level.typ === 'neu') {
+      level.karten.map(id => paket.karten.find(k => k.id === id)).filter(k => k && bekannt(k)).forEach(dazu);
+      if (karten.length < 3 && (paket.art === 'zeichen' || paket.art === 'buchstaben')) {
+        // kleines Level (Kyrillisch Ъ Ь): mit zuletzt gelernten Karten aus tieferen Levels auf 4 ergänzen
+        const g0 = karten.length ? memoryGruppe(paket, karten[0]) : '';
+        for (const l of paket.levels.filter(x => x.typ === 'neu' && x.nr < level.nr).reverse())
+          for (const id of mische(l.karten)) { const k = paket.karten.find(x => x.id === id); if (karten.length < 4 && k && bekannt(k) && memoryGruppe(paket, k) === g0) dazu(k); }
+      }
+    } else keys.forEach(key => dazu(einheit(paket, key).karte));
+    if (paket.art === 'generator') return karten.length ? { art: 'memory', keys: karten.map(vorKey), extra: true } : null;
+    // nie mischen (Buchstaben/Wörter; Ziffern/Werte): grösste Gruppe
+    const gruppen = {}; karten.forEach(k => { (gruppen[memoryGruppe(paket, k)] = gruppen[memoryGruppe(paket, k)] || []).push(k); });
+    const g = Object.values(gruppen).sort((a, b) => b.length - a.length)[0] || [];
+    if (g.length < 3) return null;
+    const max = paket.art === 'funk' && g[0].typ === 'wert' ? 4 : 6;
+    return { art: 'memory', keys: mische(g).slice(0, max).map(vorKey), extra: true };
+  }
+  /* Bauwörter: eigene Liste (Griechisch, Flieger) oder aus den geprüften Karten (Kyrillisch: Beispielwörter + Wortkarten) */
+  function bauWoerter(paket) {
+    if (paket._bau) return paket._bau;
+    let w = paket.bauWoerter ? paket.bauWoerter.slice() : [];
+    if (!paket.bauWoerter && paket.art === 'zeichen') {
+      for (const k of paket.karten) {
+        if (k.gruppe === 'wort') w.push({ wort: k.klein, umschrift: k.name, de: k.wortDe });
+        else if (k.wort) w.push({ wort: k.wort, umschrift: k.wortUmschrift, de: k.wortDe });
+      }
+    }
+    const ges = new Set(); w = w.filter(x => !ges.has(x.wort) && ges.add(x.wort));
+    Object.defineProperty(paket, '_bau', { value: w, enumerable: false });
+    return w;
+  }
+  function bauGross(paket) { const w = bauWoerter(paket)[0]; return !!w && w.wort === w.wort.toUpperCase(); }
+  /* Zeichen einer Karte, wie es in Bauwörtern vorkommt */
+  function bauZeichen(paket, k) { return paket.art === 'buchstaben' ? k.zeichen : bauGross(paket) ? k.gross : k.klein; }
+  function buchstabenKarten(paket) { return paket.karten.filter(k => !k.gruppe && (paket.art === 'buchstaben' || paket.art === 'zeichen')); }
+  /* gelernte Buchstaben: Levels bis und mit dem aktuellen, Karte eingeführt (oder in dieser Runde neu) */
+  function gelernteZeichen(paket, ts, level, neueKeys) {
+    const bis = level ? level.nr : Infinity, out = [];
+    for (const l of paket.levels) {
+      if (l.typ !== 'neu' || l.nr > bis) continue;
+      for (const id of l.karten) {
+        const k = paket.karten.find(x => x.id === id); if (!k || k.gruppe) continue;
+        const key = schluessel(paket, k, 'vor');
+        if (eingefuehrt(ts, key) || neueKeys.has(key)) out.push(bauZeichen(paket, k));
+      }
+    }
+    return out;
+  }
+  function zeichenFolge(paket, wort) { return paket.art === 'buchstaben' ? wort.split('') : Array.from(wort); }
+  function wortItem(paket, ts, level, neueKeys) {
+    const lern = gelernteZeichen(paket, ts, level, neueKeys); if (!lern.length) return null;
+    const set = new Set(lern);
+    const passend = bauWoerter(paket).filter(w => zeichenFolge(paket, w.wort).every(z => set.has(z)));
+    if (!passend.length) return null;
+    let bevorzugt = [];
+    if (level && level.typ === 'neu') {
+      const lk = level.karten.map(id => paket.karten.find(k => k.id === id)).filter(Boolean);
+      const lz = new Set(lk.filter(k => !k.gruppe).map(k => bauZeichen(paket, k))), lw = new Set(lk.filter(k => k.gruppe === 'wort').map(k => k.klein));
+      bevorzugt = passend.filter(w => lw.has(w.wort) || zeichenFolge(paket, w.wort).some(z => lz.has(z)));
+    }
+    const w = eines(bevorzugt.length ? bevorzugt : passend);
+    return { art: 'wort', wort: w.wort, lern, extra: true };
+  }
+  function extrasAnhaengen(items, paket, ts, keys, level, neueKeys) {
     const ex = paket.extras || [];
-    // v1e Kyrillisch: Buchstaben und Wortkarten nie gemischt; Reihenfolge nur mit Buchstaben (Wörter haben keine Alphabet-Nummer)
-    const buchst = pool.filter(k => !einheit(paket, k).karte.gruppe), woerter = pool.filter(k => einheit(paket, k).karte.gruppe);
-    const paarPool = woerter.length === 0 ? pool : buchst.length >= 4 ? buchst : woerter;
-    if (ex.includes('paare') && paarPool.length >= 4) items.push({ art: 'paare', keys: mische(paarPool).slice(0, 4), extra: true });
-    const reihePool = pool.filter(k => typeof einheit(paket, k).karte.ord === 'number');
-    if (ex.includes('reihenfolge') && reihePool.length >= 4) items.push({ art: 'reihenfolge', keys: mische(reihePool).slice(0, Math.min(5, reihePool.length)), extra: true });
+    if (ex.includes('memory')) { const m = memoryItem(paket, ts, level, keys, neueKeys); if (m) items.push(m); }
+    if (ex.includes('wort')) { const w = wortItem(paket, ts, level, neueKeys); if (w) items.push(w); }
     if (ex.includes('lueckentext') && paket.lueckentexte && paket.lueckentexte.length) items.push({ art: 'lueckentext', nr: Math.floor(zufall() * paket.lueckentexte.length), extra: true });
     if (ex.includes('gruppieren') && paket.gruppieren) items.push({ art: 'gruppieren', extra: true });
   }
@@ -198,7 +264,7 @@
     }
     const items = verteile(neue, alte, paket);
     const keys = [...new Set(neue.concat(alte).map(e => e.key))];
-    extrasAnhaengen(items, paket, ts, keys);
+    extrasAnhaengen(items, paket, ts, keys, level, new Set(neue.map(e => e.key)));
     return { paket: paket.id, level: level ? level.nr : null, typ, items, idx: 0, neue: neue.map(e => e.key),
              antworten: [], nachgeholt: {}, stats: { gewusst: 0, fast: 0, nochmals: 0, kennengelernt: 0 }, start: now, punkte: 0, serie: 0, besteSerie: 0 };
   }
@@ -221,12 +287,40 @@
     const k = [r * (b + 1), r * (b - 1), (r + 1) * b, (r - 1) * b, l + 1, l - 1, l + 10, l - 10, l + 2].filter(x => x > 0 && x !== l);
     return mische([...new Set(k)]).slice(0, 3);
   }
-  function andereKarten(paket, karte, n, bevorzugt) {
-    const pool = paket.karten.filter(k => k !== karte && (k.gruppe || '') === (karte.gruppe || '')   // Ablenker nur aus derselben Gruppe (Buchstaben / Wörter)
-      && (k.ablenker !== false || (bevorzugt || []).includes(k.id)));                                  // Ъ/Ь sind kein Laut → nur als gezielter Ablenker
+  /* v1f: Hör-Aufgabe nur, wo es Ton gibt. Gerätestimme fehlt (App meldet setzeStimme(id, false)) → Auswahl, ohne Wertung als Fehler */
+  const STIMME = {};
+  function setzeStimme(id, ok) { STIMME[id] = ok; }
+  function hoerbar(paket, k) {
+    if (paket.art === 'buchstaben') return STIMME[paket.id] !== false;
+    if (paket.art !== 'zeichen' || k.gruppe) return false;
+    if (k.audio) return true;
+    return !!paket.hoerStimme && STIMME[paket.id] !== false;
+  }
+  /* Level, in dem eine Karte eingeführt wird; ohne Eintrag (sollte nicht vorkommen) = 0 */
+  function karteLevelNr(paket, id) {
+    for (const l of paket.levels) if (l.typ === 'neu' && (l.karten || []).includes(id)) return l.nr;
+    return 0;
+  }
+  /* Bis zu welcher Level-Nummer gilt etwas als gelernt? Spartaner, Gegenrichtung, Meister: alles. */
+  function lernStandNr(ts, paket) {
+    const level = aktuellesLevel(ts, paket);
+    if (!level || level.typ !== 'neu') return Infinity;
+    return level.nr;
+  }
+  function gelernteKarten(paket, ts) {
+    const bis = lernStandNr(ts, paket);
+    if (!isFinite(bis)) return paket.karten.slice();
+    return paket.karten.filter(k => karteLevelNr(paket, k.id) <= bis);
+  }
+  /* Ablenker nur aus gelernten Karten (aktuelles Level und darunter). Bevorzugte (klang/ähnlich) nur, wenn schon gelernt.
+     Gibt es weniger als n, werden weniger geliefert (die Aufgabe zeigt dann weniger Antworten, mindestens die vorhandenen). */
+  function andereKarten(paket, karte, n, bevorzugt, ts) {
+    const satz = ts ? gelernteKarten(paket, ts) : paket.karten;
+    const pool = satz.filter(k => k !== karte && (k.gruppe || '') === (karte.gruppe || '')   // Ablenker nur aus derselben Gruppe (Buchstaben / Wörter)
+      && (k.ablenker !== false || (bevorzugt || []).includes(k.id)));                          // Ъ/Ь sind kein Laut → nur als gezielter Ablenker
     const erst = (bevorzugt || []).map(id => pool.find(k => k.id === id)).filter(Boolean);
     const rest = mische(pool.filter(k => !erst.includes(k)));
-    return erst.concat(rest).slice(0, n);
+    return erst.concat(rest).slice(0, Math.min(n, pool.length));
   }
   function fallText(gross) { return gross ? 'das grosse' : 'das kleine'; }
   function aufgabe(stand, paket, item) {
@@ -234,7 +328,8 @@
     if (item.art !== 'kaertchen' && item.art !== 'pruefen') return extraAufgabe(paket, item);
     const e = einheit(paket, item.key); const k = e.karte; const r = paket.richtungen[e.richtung];
     if (item.art === 'kaertchen') return { art: 'kaertchen', karte: k, richtung: e.richtung, neu: !!item.neu };
-    const f = formVon(paket, ts, item);
+    let f = formVon(paket, ts, item);
+    if (f.form === 'hoeren' && paket.art !== 'funk' && (item.ohneTon || !hoerbar(paket, k))) f = Object.assign({}, f, { form: 'auswahl', ohneTon: true });
     const a = { art: 'pruefen', form: f.form, stufe: f.stufe, zeit: f.zeit, zeitSek: k.zeitSek || paket.zeitSek || 10, karte: k, richtung: e.richtung, key: item.key };
     if (paket.art === 'generator') {
       const g = item.fest && item.fest.text ? item.fest : gen(k); a.fest = { a: g.a, b: g.b, loesung: g.loesung, text: g.text }; a.loesung = g.loesung; a.anzeige = g.text; a.frage = r.frage[f.form].replace('{aufgabe}', g.text);
@@ -249,20 +344,25 @@
       if (e.richtung === 'vor') {
         const fr = k.gruppe === 'wort' && r.frageWort ? r.frageWort : r.frage;
         a.anzeige = z; a.frage = fr[f.form].replace('{z}', z); a.loesungText = k.name;
-        if (f.form === 'auswahl') a.optionen = mische([k.name].concat(andereKarten(paket, k, 3, k.aehnlich.slice(0, 1)).map(x => x.name)));
+        if (f.form === 'hoeren') {
+          a.anzeige = null; a.loesungText = z; a.optionenEl = true; a.hoerLangs = paket.hoerStimme || paket.stimme;
+          a.optionen = mische([z].concat(andereKarten(paket, k, 3, (k.klang || k.aehnlich).slice(0, 2), ts).map(x => gross ? x.gross : x.klein)));
+          if (k.audio) { a.audio = k.audio; a.sprichErsatz = k.klein; } else a.sprich = k.sprich || k.name;
+        }
+        if (f.form === 'auswahl') a.optionen = mische([k.name].concat(andereKarten(paket, k, 3, k.aehnlich.slice(0, 1), ts).map(x => x.name)));
       } else {
         a.anzeige = null; a.frage = r.frage[f.form].replace('{fall}', fallText(gross)).replace('{name}', k.name);
         a.loesungText = z;
         const n = f.form === 'zeichen' ? 5 : 3;
-        a.optionen = mische([z].concat(andereKarten(paket, k, n, k.aehnlich).map(x => gross ? x.gross : x.klein)));
+        a.optionen = mische([z].concat(andereKarten(paket, k, n, k.aehnlich, ts).map(x => gross ? x.gross : x.klein)));
         a.optionenEl = true;
       }
       return a;
     }
     // Buchstaben (Fliegeralphabet)
     a.anzeige = k.zeichen; a.frage = r.frage[f.form].replace('{z}', k.zeichen); a.loesungText = k.name;
-    if (f.form === 'auswahl') a.optionen = mische([k.name].concat(k.ablenker && k.ablenker.length >= 3 ? mische(k.ablenker).slice(0, 3) : andereKarten(paket, k, 3).map(x => x.name)));
-    if (f.form === 'hoeren') { a.anzeige = null; a.sprich = k.sprich || k.name; a.loesungText = k.zeichen; a.optionen = mische([k.zeichen].concat(andereKarten(paket, k, 3).map(x => x.zeichen))); }
+    if (f.form === 'auswahl') a.optionen = mische([k.name].concat(k.ablenker && k.ablenker.length >= 3 ? mische(k.ablenker).slice(0, 3) : andereKarten(paket, k, 3, null, ts).map(x => x.name)));
+    if (f.form === 'hoeren') { a.anzeige = null; a.sprich = k.sprich || k.name; a.loesungText = k.zeichen; a.hoerLangs = paket.stimme; a.optionen = mische([k.zeichen].concat(andereKarten(paket, k, 3, null, ts).map(x => x.zeichen))); }
     return a;
   }
 
@@ -425,26 +525,66 @@
   }
   const FUNK = { ICAO, ZW, AUSSPRACHE, WERT_NAME, funkForm, wertAnzeige, wertLoesung, alltag, wertGen, wertNachbarn, sprechText, rufzeichen, buchstabiere, kennzeichenVarianten, vergleicheFunk, frqText, zahlwort, VORLAGEN };
 
-  function paarTexte(paket, k) {
-    if (paket.art === 'generator') { const g = gen(k); return [g.text, String(g.loesung), g.loesung]; }
-    if (paket.art === 'zeichen') return [k.klein, k.name, k.ord];
-    return [k.zeichen, k.name, k.ord];
-  }
-  function extraAufgabe(paket, item) {
-    if (item.art === 'paare') {
-      const paare = item.keys.map(key => { const k = einheit(paket, key).karte; const t = paarTexte(paket, k); return { id: k.id, links: t[0], rechts: t[1] }; });
-      return { art: 'paare', frage: 'Finde die Paare.', paare, links: mische(paare.map(p => p.id)), rechts: mische(paare.map(p => p.id)), linksEl: paket.art === 'zeichen' };
+  /* Umschrift für die Wort-Prüfung (gleiche Umschrift, andere Schreibung → «fast») */
+  const KY_UM = { а: 'a', б: 'b', в: 'w', г: 'g', д: 'd', ж: 'sch', з: 's', и: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'ch', ц: 'z', ч: 'tsch', ш: 'sch', щ: 'schtsch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'ju', я: 'ja' };
+  const KY_VOK = 'аеёиоуыэюя';
+  function umschriftKy(w) {   // Duden-Umschrift (de.wikipedia «Kyrillisches Alphabet», Russisch)
+    w = String(w).toLowerCase(); let o = '';
+    for (let i = 0; i < w.length; i++) {
+      const c = w[i], v = i ? w[i - 1] : '', n = w[i + 1] || '';
+      const frei = !v || KY_VOK.includes(v) || v === 'ъ' || v === 'ь';
+      if (c === 'е') o += frei ? 'je' : 'e';
+      else if (c === 'ё') o += v && 'жчшщ'.includes(v) ? 'o' : 'jo';
+      else if (c === 'й') o += n && KY_VOK.includes(n) ? 'j' : 'i';
+      else if (c === 'с' && v && n && KY_VOK.includes(v) && KY_VOK.includes(n)) o += 'ss';
+      else if (c === 'к' && n === 'с') { o += 'x'; i++; }
+      else o += KY_UM[c] != null ? KY_UM[c] : c;
     }
-    if (item.art === 'reihenfolge') {
-      const ks = item.keys.map(key => einheit(paket, key).karte);
-      let teile;
+    return o;
+  }
+  const GR_UM = { Α: 'a', Β: 'v', Γ: 'g', Δ: 'd', Ε: 'e', Ζ: 'z', Η: 'i', Θ: 'th', Ι: 'i', Κ: 'k', Λ: 'l', Μ: 'm', Ν: 'n', Ξ: 'x', Ο: 'o', Π: 'p', Ρ: 'r', Σ: 's', Τ: 't', Υ: 'y', Φ: 'f', Χ: 'ch', Ψ: 'ps', Ω: 'o' };
+  function umschriftGr(w) { return Array.from(String(w).toUpperCase()).map(c => GR_UM[c] != null ? GR_UM[c] : c).join(''); }   // ELOT 743 Typ 1, Versalien ohne Digraph-Sonderfälle
+  function umschrift(paket, w) { return paket.id === 'kyrillisch' ? umschriftKy(w) : paket.id === 'griechisch' ? umschriftGr(w) : String(w); }
+  function wortErgebnis(paket, aufg, gebaut) {
+    const g = gebaut.join(''), z = aufg.ziel.join('');
+    if (g === z) return 'richtig';
+    if (gebaut.length && paket.art === 'zeichen' && umschrift(paket, g) === umschrift(paket, z)) return 'fast';
+    return 'falsch';
+  }
+  function memoryErgebnis(fehler) { return fehler === 0 ? 'richtig' : fehler <= 2 ? 'fast' : 'falsch'; }
+  function extraAufgabe(paket, item) {
+    if (item.art === 'memory') {
+      const ks = item.keys.map(key => einheit(paket, key).karte), paare = [];
       if (paket.art === 'generator') {
-        const werte = new Set(); teile = [];
-        for (const k of ks) { let g, n = 0; do { g = gen(k); n++; } while (werte.has(g.loesung) && n < 20); if (!werte.has(g.loesung)) { werte.add(g.loesung); teile.push({ id: k.id + ':' + g.loesung, text: String(g.loesung), wert: g.loesung }); } }
-      } else teile = ks.map(k => ({ id: k.id, text: paket.art === 'zeichen' ? k.klein : k.name, wert: k.ord }));
-      const ordnung = teile.slice().sort((a, b) => a.wert - b.wert).map(t => t.id);
-      const frage = paket.art === 'generator' ? 'Tippe die Zahlen der Grösse nach an, die kleinste zuerst.' : paket.art === 'zeichen' ? 'Tippe die Buchstaben in der Reihenfolge des Alphabets an.' : 'Tippe die Codewörter in der Reihenfolge des Alphabets an.';
-      return { art: 'reihenfolge', frage, teile: mische(teile), ordnung, el: paket.art === 'zeichen' };
+        const werte = new Set(), texte = new Set();
+        for (let i = 0, n = 0; paare.length < 6 && n < 400; i++, n++) { const g = gen(ks[i % ks.length]); if (werte.has(g.loesung) || texte.has(g.text)) continue; werte.add(g.loesung); texte.add(g.text); paare.push({ a: g.text, b: String(g.loesung) }); }
+      } else for (const k of ks) {
+        if (paket.art === 'funk') {
+          if (k.typ === 'ziffer') paare.push({ a: String(k.wert), b: AUSSPRACHE[k.wert] });
+          else { const v = wertGen(k.wert); paare.push({ a: wertAnzeige(k.wert, v), b: funkForm(k.wert, v) }); }
+        } else if (paket.art === 'zeichen') paare.push({ a: k.klein, b: k.name, wort: k.gruppe === 'wort' });
+        else paare.push({ a: k.zeichen, b: k.name });
+      }
+      paare.forEach((p, i) => { p.id = 'p' + i; });
+      const kacheln = mische(paare.flatMap(p => [{ id: p.id, seite: 'a', text: p.a }, { id: p.id, seite: 'b', text: p.b }]));
+      const lang = paket.art === 'funk' && ks[0] && ks[0].typ === 'wert';
+      return { art: 'memory', frage: 'Finde die Paare.', paare, kacheln, aEl: paket.art === 'zeichen', spalten: lang ? 2 : 3, lang };
+    }
+    if (item.art === 'wort') {
+      const w = bauWoerter(paket).find(x => x.wort === item.wort);
+      const ziel = zeichenFolge(paket, w.wort);
+      const doppel = (paket.doppel || []).filter(g => g.some(z => ziel.includes(z))).flat();
+      const karteVon = z => buchstabenKarten(paket).find(k => bauZeichen(paket, k) === z);
+      // Ablenker: gelernte Zeichen, nicht im Wort, kein Umschrift-Doppel; zuerst ähnlich aussehende
+      const kand = [...new Set(item.lern)].filter(z => !ziel.includes(z) && !doppel.includes(z));
+      const aehnlich = [...new Set(ziel.flatMap(z => { const k = karteVon(z); return ((k && k.aehnlich) || []).map(id => paket.karten.find(x => x.id === id)).filter(Boolean).map(x => bauZeichen(paket, x)); }))].filter(z => kand.includes(z));
+      const nAbl = Math.min(ziel.length <= 3 ? 3 : 2, kand.length);
+      const a1 = mische(aehnlich).slice(0, 1);
+      const abl = a1.concat(mische(kand.filter(z => !a1.includes(z)))).slice(0, nAbl);
+      const text = z => paket.art === 'buchstaben' ? karteVon(z).name : z;
+      const kacheln = mische(ziel.concat(abl).map(z => ({ z, text: text(z) }))).map((t, i) => Object.assign(t, { id: 't' + i }));
+      return { art: 'wort', frage: paket.art === 'buchstaben' ? 'Buchstabiere das Wort.' : 'Setze das Wort zusammen.', wort: w.wort, umschrift: w.umschrift || null, de: w.de || null,
+               ziel, kacheln, el: paket.art === 'zeichen', codewoerter: paket.art === 'buchstaben' };
     }
     if (item.art === 'lueckentext') {
       const l = paket.lueckentexte[item.nr];
@@ -577,7 +717,7 @@
   }
 
   /* ---------- Sicherung ---------- */
-  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1e', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
+  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1f', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
   function pruefeSicherung(obj) {
     if (!obj || typeof obj !== 'object') return 'Die Datei ist keine Agora-Sicherung.';
     if (obj.typ !== 'agora-sicherung') return 'Die Datei ist keine Agora-Sicherung.';
@@ -600,6 +740,7 @@
     einheiten, einheit, levelEinheiten, schluessel,
     neuerStand, themaStand, kartenStand, aktuellesLevel, begonnen, levelBegonnen, faelligHeute, alleZeitOk,
     baueRunde, aufgabe, formVon, antworte, quote, rundeFertig, rundeEnde, extraErgebnis, meisterZahlen, gen,
+    setzeStimme, hoerbar, bauWoerter, gelernteZeichen, gelernteKarten, karteLevelNr, andereKarten, umschriftKy, umschriftGr, wortErgebnis, memoryErgebnis,
     sicherung, pruefeSicherung,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = Agora; else wurzel.Agora = Agora;

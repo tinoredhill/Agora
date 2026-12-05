@@ -24,7 +24,9 @@
   4000,
   8000
  ],
- "extras": [],
+ "extras": [
+  "memory"
+ ],
  "quellen": "Menü › Quellen",
  "richtungen": {
   "vor": {
@@ -673,5 +675,6 @@
    "zeitSek": 22,
    "ord": 27
   }
- ]
+ ],
+ "uebungen": "Übungen: Hören · Lesen · Memory"
 }

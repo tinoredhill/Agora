@@ -16,7 +16,8 @@
   "vor": {
    "leiter": [
     [
-     "auswahl"
+     "auswahl",
+     "hoeren"
     ],
     [
      "eintippen"
@@ -27,7 +28,8 @@
    ],
    "frage": {
     "auswahl": "Welcher Buchstabe ist {z}?",
-    "eintippen": "Wie heisst {z}?"
+    "eintippen": "Wie heisst {z}?",
+    "hoeren": "Welcher Buchstabe wurde genannt?"
    }
   },
   "rueck": {
@@ -49,8 +51,8 @@
   }
  },
  "extras": [
-  "paare",
-  "reihenfolge"
+  "memory",
+  "wort"
  ],
  "levels": [
   {
@@ -132,6 +134,10 @@
    "aehnlich": [
     "delta",
     "lambda"
+   ],
+   "klang": [
+    "lambda",
+    "gamma"
    ]
   },
   {
@@ -143,6 +149,10 @@
    "aehnlich": [
     "rho",
     "zeta"
+   ],
+   "klang": [
+    "zeta",
+    "eta"
    ]
   },
   {
@@ -154,6 +164,10 @@
    "aehnlich": [
     "ypsilon",
     "tau"
+   ],
+   "klang": [
+    "kappa",
+    "lambda"
    ]
   },
   {
@@ -165,6 +179,10 @@
    "aehnlich": [
     "lambda",
     "alpha"
+   ],
+   "klang": [
+    "theta",
+    "beta"
    ]
   },
   {
@@ -176,6 +194,10 @@
    "aehnlich": [
     "sigma",
     "zeta"
+   ],
+   "klang": [
+    "ypsilon",
+    "omikron"
    ]
   },
   {
@@ -187,6 +209,10 @@
    "aehnlich": [
     "xi",
     "sigma"
+   ],
+   "klang": [
+    "eta",
+    "beta"
    ]
   },
   {
@@ -198,6 +224,10 @@
    "aehnlich": [
     "my",
     "ny"
+   ],
+   "klang": [
+    "zeta",
+    "theta"
    ]
   },
   {
@@ -209,6 +239,10 @@
    "aehnlich": [
     "omikron",
     "phi"
+   ],
+   "klang": [
+    "eta",
+    "zeta"
    ]
   },
   {
@@ -223,6 +257,10 @@
    ],
    "auch": [
     "Jota"
+   ],
+   "klang": [
+    "tau",
+    "eta"
    ]
   },
   {
@@ -234,6 +272,10 @@
    "aehnlich": [
     "chi",
     "eta"
+   ],
+   "klang": [
+    "lambda",
+    "gamma"
    ]
   },
   {
@@ -248,6 +290,10 @@
    ],
    "auch": [
     "Lamda"
+   ],
+   "klang": [
+    "kappa",
+    "alpha"
    ]
   },
   {
@@ -262,7 +308,12 @@
    ],
    "auch": [
     "Mü"
-   ]
+   ],
+   "klang": [
+    "ny",
+    "xi"
+   ],
+   "sprich": "Mü"
   },
   {
    "id": "ny",
@@ -276,7 +327,12 @@
    ],
    "auch": [
     "Nü"
-   ]
+   ],
+   "klang": [
+    "my",
+    "xi"
+   ],
+   "sprich": "Nü"
   },
   {
    "id": "xi",
@@ -287,6 +343,10 @@
    "aehnlich": [
     "zeta",
     "sigma"
+   ],
+   "klang": [
+    "chi",
+    "phi"
    ]
   },
   {
@@ -301,6 +361,10 @@
    ],
    "auch": [
     "Omicron"
+   ],
+   "klang": [
+    "omega",
+    "ypsilon"
    ]
   },
   {
@@ -312,6 +376,10 @@
    "aehnlich": [
     "gamma",
     "tau"
+   ],
+   "klang": [
+    "phi",
+    "psi"
    ]
   },
   {
@@ -323,6 +391,10 @@
    "aehnlich": [
     "pi",
     "beta"
+   ],
+   "klang": [
+    "pi",
+    "phi"
    ]
   },
   {
@@ -336,7 +408,11 @@
     "epsilon"
    ],
    "endform": "ς",
-   "hinweis": "am Wortende ς"
+   "hinweis": "am Wortende ς",
+   "klang": [
+    "gamma",
+    "delta"
+   ]
   },
   {
    "id": "tau",
@@ -346,6 +422,10 @@
    "ord": 19,
    "aehnlich": [
     "gamma",
+    "iota"
+   ],
+   "klang": [
+    "rho",
     "iota"
    ]
   },
@@ -361,6 +441,10 @@
    ],
    "auch": [
     "Upsilon"
+   ],
+   "klang": [
+    "epsilon",
+    "omikron"
    ]
   },
   {
@@ -372,6 +456,10 @@
    "aehnlich": [
     "psi",
     "theta"
+   ],
+   "klang": [
+    "pi",
+    "psi"
    ]
   },
   {
@@ -383,6 +471,10 @@
    "aehnlich": [
     "kappa",
     "lambda"
+   ],
+   "klang": [
+    "xi",
+    "phi"
    ]
   },
   {
@@ -394,6 +486,10 @@
    "aehnlich": [
     "phi",
     "ypsilon"
+   ],
+   "klang": [
+    "xi",
+    "phi"
    ]
   },
   {
@@ -405,7 +501,138 @@
    "aehnlich": [
     "pi",
     "omikron"
+   ],
+   "klang": [
+    "omikron",
+    "delta"
    ]
   }
- ]
+ ],
+ "hoerStimme": [
+  "de-CH",
+  "de-DE",
+  "de"
+ ],
+ "bauWoerter": [
+  {
+   "wort": "ΓΑΛΑ",
+   "umschrift": "gala",
+   "de": "Milch",
+   "quelle": "en.wiktionary: γάλα"
+  },
+  {
+   "wort": "ΔΕΚΑ",
+   "umschrift": "deka",
+   "de": "zehn",
+   "quelle": "en.wiktionary: δέκα"
+  },
+  {
+   "wort": "ΝΕΡΟ",
+   "umschrift": "nero",
+   "de": "Wasser",
+   "quelle": "en.wiktionary: νερό"
+  },
+  {
+   "wort": "ΜΕΡΑ",
+   "umschrift": "mera",
+   "de": "Tag",
+   "quelle": "en.wiktionary: μέρα"
+  },
+  {
+   "wort": "ΒΑΡΚΑ",
+   "umschrift": "varka",
+   "de": "Boot",
+   "quelle": "en.wiktionary: βάρκα"
+  },
+  {
+   "wort": "ΜΑΜΑ",
+   "umschrift": "mama",
+   "de": "Mama",
+   "quelle": "en.wiktionary: μαμά"
+  },
+  {
+   "wort": "ΔΕΝΤΡΟ",
+   "umschrift": "dentro",
+   "de": "Baum",
+   "quelle": "en.wiktionary: δέντρο"
+  },
+  {
+   "wort": "ΚΟΣΜΟΣ",
+   "umschrift": "kosmos",
+   "de": "Welt",
+   "quelle": "en.wiktionary: κόσμος"
+  },
+  {
+   "wort": "ΔΡΟΜΟΣ",
+   "umschrift": "dromos",
+   "de": "Strasse",
+   "quelle": "en.wiktionary: δρόμος"
+  },
+  {
+   "wort": "ΓΑΤΑ",
+   "umschrift": "gata",
+   "de": "Katze",
+   "quelle": "en.wiktionary: γάτα"
+  },
+  {
+   "wort": "ΘΑΛΑΣΣΑ",
+   "umschrift": "thalassa",
+   "de": "Meer",
+   "quelle": "en.wiktionary: θάλασσα"
+  },
+  {
+   "wort": "ΠΕΝΤΕ",
+   "umschrift": "pente",
+   "de": "fünf",
+   "quelle": "en.wiktionary: πέντε"
+  },
+  {
+   "wort": "ΕΠΤΑ",
+   "umschrift": "epta",
+   "de": "sieben",
+   "quelle": "en.wiktionary: επτά"
+  },
+  {
+   "wort": "ΔΑΣΟΣ",
+   "umschrift": "dasos",
+   "de": "Wald",
+   "quelle": "en.wiktionary: δάσος"
+  },
+  {
+   "wort": "ΚΑΦΕΣ",
+   "umschrift": "kafes",
+   "de": "Kaffee",
+   "quelle": "en.wiktionary: καφές"
+  },
+  {
+   "wort": "ΠΑΤΑΤΑ",
+   "umschrift": "patata",
+   "de": "Kartoffel",
+   "quelle": "en.wiktionary: πατάτα"
+  },
+  {
+   "wort": "ΚΑΡΟΤΟ",
+   "umschrift": "karoto",
+   "de": "Karotte",
+   "quelle": "en.wiktionary: καρότο"
+  },
+  {
+   "wort": "ΧΡΟΝΟΣ",
+   "umschrift": "chronos",
+   "de": "Zeit, Jahr",
+   "quelle": "en.wiktionary: χρόνος"
+  }
+ ],
+ "doppel": [
+  [
+   "Ο",
+   "Ω"
+  ],
+  [
+   "Ι",
+   "Η",
+   "Υ"
+  ]
+ ],
+ "uebungen": "Übungen: Karten · Hören · Memory · Wort (ab Level 2)"
 }
