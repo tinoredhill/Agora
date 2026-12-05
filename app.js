@@ -1,4 +1,4 @@
-/* Agora v1d – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
+/* Agora v1e – Oberflaeche. Lernlogik in lernen.js, Speicher in store.js. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -84,7 +84,8 @@
     $('themaTitel').innerHTML = esc(p.titel).replace(' ', '<br>');
     const f = Agora.faelligHeute(ts, now);
     $('themaSub').textContent = `${f} ${f === 1 ? 'Karte' : 'Karten'} heute fällig · ` + (akt ? `Level ${akt.nr} von ${p.levels.length}` : (ts.meister ? 'Tempel vollendet' : `alle ${p.levels.length} Levels geschafft`));
-    const breiten = [252, 272, 292, 310, 326, 342].slice(-p.levels.length);
+    const n = p.levels.length;   // bis 6 Stufen wie bisher; mehr Stufen (Kyrillisch 9) gleichmässig von 236 bis 342 px
+    const breiten = n <= 6 ? [252, 272, 292, 310, 326, 342].slice(-n) : Array.from({ length: n }, (_, i) => Math.round(236 + (342 - 236) * i / (n - 1)));
     let h = G.giebel;
     const lv = p.levels.slice().reverse();
     lv.forEach((l, i) => {
@@ -105,6 +106,7 @@
   function starteRunde() {
     RUNDE = Agora.baueRunde(STAND, THEMA, Agora.jetzt());
     zeigeAufgabe();
+    feldFokus();                                                // synchron im Tap auf Weiterlernen / Nächstes Level / Nochmals
   }
   /* «Level» in der Leiste = Inhalts-Level wie auf der Themenseite (nicht die Leiter-Stufe 0/1/2).
      Der Helm bedeutet nur die zeitgesteuerte Form, nicht das Level «Spartaner-Modus». */
@@ -146,12 +148,16 @@
     return ` <span class="punkte" data-testid="punkte-plus">+${info.punkte}${info.bonus ? ' · Serie +' + info.bonus : ''}</span>`;
   }
   function aktion(html) { return `<div class="aktion" id="aktion">${html || ''}</div>`; }
-  function weiterKnopf(text) { $('aktion').classList.remove('leer'); $('aktion').innerHTML = `<button class="btn-primary" type="button" id="btnNaechste" data-testid="weiter">${text || 'Weiter'}</button>`; $('btnNaechste').addEventListener('click', naechste); }
-  function naechste() { stopTimer(); const a = document.activeElement; if (a && a.blur && a.tagName === 'INPUT') a.blur(); zeigeAufgabe(); }
+  function weiterKnopf(text) { $('aktion').classList.remove('leer'); $('aktion').innerHTML = `<button class="btn-primary" type="button" id="btnNaechste" data-testid="weiter">${text || 'Weiter'}</button>`; $('btnNaechste').addEventListener('click', () => { if (Date.now() - letzteAktion < 250) return; naechste(); }); }
+  function naechste() {
+    stopTimer();
+    zeigeAufgabe();                                             // rendert synchron; das Feld (falls da) ist dasselbe Element
+    if (!feldFokus()) { const a = document.activeElement; if (a && a.blur && a.tagName === 'INPUT') a.blur(); }   // Auswahl-Karte: Tastatur darf zu
+  }
   function autoWeiter() { if (T.autoWeiterMs >= 0) weiterTimer = setTimeout(naechste, T.autoWeiterMs); }
   function antworte(ergebnis) {
     if (beantwortet) return null;
-    beantwortet = true;
+    beantwortet = true; letzteAktion = Date.now();
     clearTimeout(zeitTimer); zeitTimer = 0;
     const zb = $('zeitbalken').firstElementChild; const r = zb.getBoundingClientRect(), pr = zb.parentElement.getBoundingClientRect();
     zb.style.transition = 'none'; if (pr.width) zb.style.transform = `scaleX(${(r.width / pr.width).toFixed(3)})`;
@@ -170,7 +176,20 @@
   function maleKaertchen(f) {
     const k = AUFGABE.karte, p = THEMA;
     let vorne, hinten;
-    if (p.art === 'zeichen') {
+    if (p.art === 'zeichen' && k.gruppe === 'wort') {
+      // v1e Kyrillisch: Wortkarte (ganze Wörter lesen)
+      vorne = `<p class="glyph-lambda vorne-glyph wort">${esc(k.klein)}</p>`;
+      hinten = `<p class="glyph-lambda ref wort">${esc(k.klein)}</p><p class="reveal-name klein ky" data-testid="rueckseite-name">${esc(k.name)}</p>
+        <p class="ky-zeile" data-testid="rueckseite-de">Deutsch: <b>${esc(k.wortDe)}</b></p>
+        <p class="ky-knoepfe"><button class="back-row" type="button" data-testid="wort-anhoeren" id="btnWortK">Wort anhören</button></p>`;
+    } else if (p.art === 'zeichen' && k.laut) {
+      // v1e Kyrillisch: Buchstabe mit Laut, Beispielwort und Aufnahme
+      hinten = `<p class="glyph-lambda ref">${esc(k.klein)}</p><p class="reveal-name ky${k.name.length > 7 ? ' klein' : ''}" data-testid="rueckseite-name">${esc(k.name)}</p><p class="gross-zeile">${esc(k.gross)} ${esc(k.klein)}</p>
+        <p class="ky-zeile" data-testid="rueckseite-laut">${esc(k.laut)}</p>
+        <p class="ky-zeile beispiel" data-testid="rueckseite-wort"><span class="el">${esc(k.wort)}</span> · ${esc(k.wortUmschrift)} · ${esc(k.wortDe)}</p>
+        <p class="ky-knoepfe"><button class="back-row" type="button" data-testid="anhoeren" id="btnAnhoerenK">Anhören</button><button class="back-row" type="button" data-testid="wort-anhoeren" id="btnWortK">Wort anhören</button></p>`;
+      vorne = `<p class="glyph-lambda vorne-glyph">${esc(k.klein)}</p>`;
+    } else if (p.art === 'zeichen') {
       vorne = `<p class="glyph-lambda vorne-glyph">${esc(k.klein)}</p>`;
       hinten = `<p class="glyph-lambda ref">${esc(k.klein)}</p><p class="reveal-name" data-testid="rueckseite-name">${esc(k.name)}</p><p class="gross-zeile">${esc(k.gross)} ${esc(k.klein)}${k.endform ? ' ' + esc(k.endform) : ''}</p>`;
     } else {
@@ -184,7 +203,8 @@
     const zeigeHinten = () => {
       const inh = karte.querySelector('.flip-inhalt'); if (!inh || !karte.isConnected) return;
       inh.innerHTML = hinten; karte.dataset.seite = 'hinten'; karte.setAttribute('aria-label', 'Rückseite: ' + k.name);
-      const ah = $('btnAnhoerenK'); if (ah) ah.addEventListener('click', ev => { ev.stopPropagation(); sprich(k.sprich || k.name, p.stimme); });
+      const ah = $('btnAnhoerenK'); if (ah) ah.addEventListener('click', ev => { ev.stopPropagation(); if (k.audio) spieleTon(k.audio, k.klein, p.stimme); else sprich(k.sprich || k.name, p.stimme); });
+      const wk = $('btnWortK'); if (wk) wk.addEventListener('click', ev => { ev.stopPropagation(); sprichFremd(k.wort || k.klein, p.stimme); });
     };
     const drehe = () => {
       if (gedreht) return; gedreht = true;
@@ -202,14 +222,14 @@
     };
     karte.addEventListener('click', drehe);
     karte.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); drehe(); } });
-    f.querySelectorAll('.grade button').forEach(b => b.addEventListener('click', () => { if (!gedreht) return; if (antworte(b.dataset.note)) zeigeAufgabe(); }));
+    f.querySelectorAll('.grade button').forEach(b => b.addEventListener('click', () => { if (!gedreht) return; if (antworte(b.dataset.note)) naechste(); }));
   }
   function promptHtml(a, chip) {
     let frage = esc(a.frage);
     if (a.anzeige && THEMA.art === 'zeichen') frage = frage.replace(esc(a.anzeige), `<span class="el">${esc(a.anzeige)}</span>`);
     return `<div class="prompt"><p class="ask" data-testid="frage">${frage}</p>${chip || ''}</div>`;
   }
-  function chipHtml(a) { return a.anzeige == null ? '' : `<div class="lambda-chip ${glyphKlasse(THEMA) === 'el' ? '' : glyphKlasse(THEMA)}" data-testid="chip">${esc(a.anzeige)}</div>`; }
+  function chipHtml(a) { const wort = THEMA.art === 'zeichen' && a.karte && a.karte.gruppe === 'wort' ? ' wort' : ''; return a.anzeige == null ? '' : `<div class="lambda-chip ${glyphKlasse(THEMA) === 'el' ? '' : glyphKlasse(THEMA)}${wort}" data-testid="chip">${esc(a.anzeige)}</div>`; }
   const LAUTSPRECHER = '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 17h7l9-7v24l-9-7H8z" fill="#0E7AC4"/><path d="M29 15c3 2 4.5 4.5 4.5 7s-1.5 5-4.5 7M33 10c5 3.5 7 7.5 7 12s-2 8.5-7 12" fill="none" stroke="#1DA3FB" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const LOESCHEN = '<svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M8 1h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8L1 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.5l7 7M19 5.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const HOER_FORMEN = ['hoeren', 'hoerenWahl', 'zahlHoeren', 'textHoeren', 'spruch'];
@@ -222,6 +242,31 @@
   function hoerKnopf(a) { return `<button class="lambda-chip hoeren" type="button" id="btnHoeren" data-testid="hoeren">${LAUTSPRECHER}Anhören</button>`; }
   function abspielen(a) {
     sprich(a.sprich, THEMA.stimme, { rate: a.rate, klang: a.klang, ende: () => { if (AUFGABE === a && !a.gehoert) { a.gehoert = true; a.t0 = Date.now(); } } });
+  }
+  /* v1e: EIN Eingabefeld für die ganze Sitzung. iOS öffnet die Tastatur nur bei focus() synchron in einer Nutzergeste;
+     darum wird dasselbe Element in jede Eintipp-Karte eingesetzt und im Tap-/Enter-Handler sofort fokussiert. */
+  let EIN = null, letzteAktion = 0;
+  function eingabeFeld() {
+    if (EIN) return EIN;
+    EIN = document.createElement('input');
+    EIN.className = 'feld'; EIN.id = 'eingabe'; EIN.type = 'text';
+    EIN.setAttribute('data-testid', 'eingabe'); EIN.setAttribute('inputmode', 'text'); EIN.setAttribute('autocomplete', 'off');
+    EIN.setAttribute('autocorrect', 'off'); EIN.setAttribute('spellcheck', 'false'); EIN.setAttribute('enterkeyhint', 'done');
+    EIN.addEventListener('beforeinput', ev => { if (beantwortet) ev.preventDefault(); });
+    EIN.addEventListener('input', () => { if (beantwortet && EIN.dataset.wert != null && EIN.value !== EIN.dataset.wert) EIN.value = EIN.dataset.wert; });
+    EIN.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault(); ev.stopPropagation();          // nicht zusätzlich in den Ziffernfeld-Handler
+      if (ev.repeat || ev.isComposing) return;              // gedrückt gehaltenes Enter: nichts doppelt
+      if (beantwortet) { if (Date.now() - letzteAktion >= 250) naechste(); }   // Weiter erst 250 ms nach dem Prüfen (kein Überspringen der Rückmeldung)
+      else pruefeEingabe();
+    });
+    return EIN;
+  }
+  function feldFokus() {
+    // synchron aufrufen (im Tap-/Enter-Handler); nur wenn die aktuelle Karte ein Textfeld hat
+    if (EIN && EIN.isConnected && !beantwortet && VIEW === 'lernen') { try { EIN.focus({ preventScroll: true }); } catch (e) { EIN.focus(); } return true; }
+    return false;
   }
   function malePruefen(f) {
     const a = AUFGABE; a.t0 = Date.now();
@@ -259,14 +304,18 @@
     } else {
       f.innerHTML = promptHtml(a, chip) + `<div class="antwort-karte" data-testid="antwort-karte">
           <label for="eingabe">${a.textfeld ? 'Kennzeichen' : 'Antwort'}</label>
-          <input class="feld" id="eingabe" data-testid="eingabe" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="${a.textfeld ? 'characters' : 'words'}" spellcheck="false" enterkeyhint="done"${a.textfeld ? ' placeholder="HB-…"' : ''}>
+          <span id="eingabeSlot"></span>
           <p class="rueckmeldung" id="rueck" data-testid="rueckmeldung"></p></div><div class="luft"></div>` +
         aktion(`<button class="btn-primary" type="button" id="btnPruefen" data-testid="pruefen">Prüfen</button>`);
-      const inp = $('eingabe');
-      inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (beantwortet) naechste(); else pruefeEingabe(); } });
-      if (window.matchMedia && matchMedia('(hover: hover)').matches) setTimeout(() => { if (AUFGABE === a && !beantwortet) inp.focus({ preventScroll: true }); }, 30);
+      const inp = eingabeFeld();
+      inp.value = ''; inp.readOnly = false; inp.className = 'feld'; delete inp.dataset.wert;
+      inp.setAttribute('autocapitalize', a.textfeld ? 'characters' : 'words');
+      inp.placeholder = a.textfeld ? 'HB-…' : 'Hier tippen';
+      $('eingabeSlot').replaceWith(inp);
+      const karte = f.querySelector('.antwort-karte');
+      karte.addEventListener('click', ev => { if (ev.target !== inp && !beantwortet) feldFokus(); });
     }
-    $('btnPruefen').addEventListener('click', pruefeEingabe);
+    $('btnPruefen').addEventListener('click', () => { if (!beantwortet) pruefeEingabe(); });
     if (hoeren) { $('btnHoeren').addEventListener('click', () => abspielen(a)); setTimeout(() => { if (AUFGABE === a) abspielen(a); }, 250); }
   }
   function taste(t) {
@@ -295,13 +344,15 @@
   function zeigeEingabeErgebnis(erg, zeitAus) {
     const a = AUFGABE, inp = $('eingabe');
     const info = antworte(erg); if (!info) return;
-    if (inp.tagName === 'INPUT') inp.readOnly = true; inp.classList.add(erg);
+    if (inp.tagName === 'INPUT') inp.dataset.wert = inp.value;
+    inp.classList.add(erg);   // v1e: nicht readOnly (iOS könnte sonst die Tastatur schliessen); Eingabe nach dem Prüfen sperrt beforeinput
     const r = $('rueck');
     if (erg === 'richtig') { r.className = 'rueckmeldung gut'; r.innerHTML = 'Richtig.' + punkteText(info); }
     else if (erg === 'fast') { r.className = 'rueckmeldung fast'; r.innerHTML = `Fast. Richtig geschrieben: <b>${esc(a.loesungText)}</b>`; }
     else { r.className = 'rueckmeldung schlecht'; r.innerHTML = (zeitAus ? 'Zeit abgelaufen. ' : '') + `Richtig ist: <b>${esc(a.loesungText)}</b>`; }
     if (a.spruch) r.innerHTML += `<span class="gesendet" data-testid="gesendet">${esc(a.spruch)}</span>`;
-    if (erg === 'richtig') { $('btnPruefen').textContent = 'Weiter'; $('btnPruefen').onclick = naechste; autoWeiter(); }
+    const textfeld = inp.tagName === 'INPUT';
+    if (erg === 'richtig') { $('btnPruefen').textContent = 'Weiter'; $('btnPruefen').onclick = naechste; if (!textfeld) autoWeiter(); }
     else weiterKnopf();
   }
   function starteZeit() {
@@ -461,6 +512,30 @@
   }
   function klangStopp() { if (!rauschen) return; clearTimeout(rauschen.timer); try { rauschen.src.stop(); } catch (e) {} rauschen = null; }
   function tonHinweisStark() { tonProblem = true; const h = $('tonHinweis'); if (h) h.classList.add('stark'); else { const k = $('btnHoeren'); if (k) k.insertAdjacentHTML('afterend', '<p class="ton-hinweis stark" id="tonHinweis" data-testid="ton-hinweis">Kein Ton? Lautlos-Schalter prüfen</p>'); } }
+  /* v1e Kyrillisch: Tonaufnahme (Wikimedia Commons, CC BY-SA 3.0) über fetch + WebAudio – kein Range-Request, darum auch offline aus dem Cache.
+     Schlägt das fehl, Rückfall auf die Sprachausgabe (ru-RU). */
+  const TON_PUFFER = {};
+  async function spieleTon(url, ersatz, langs) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error('kein WebAudio');
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume().catch(() => {});
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      if (!TON_PUFFER[url]) {
+        const daten = await (await fetch(url)).arrayBuffer();
+        TON_PUFFER[url] = await new Promise((ok, fehler) => { const r = audioCtx.decodeAudioData(daten, ok, fehler); if (r && r.then) r.then(ok, fehler); });
+      }
+      const src = audioCtx.createBufferSource(); src.buffer = TON_PUFFER[url]; src.connect(audioCtx.destination); src.start(0);
+      window.__agoraTon = { url, ok: true };
+      return true;
+    } catch (e) { window.__agoraTon = { url, ok: false }; return sprichFremd(ersatz, langs); }
+  }
+  /* Sprachausgabe in einer Fremdsprache (Kyrillisch: ru-RU). Ohne passende Stimme lieber nichts als falsch vorlesen. */
+  function sprichFremd(text, langs) {
+    const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    if (vs.length && !stimmeWaehlen(langs)) { toast('Keine russische Stimme auf diesem Gerät.'); return false; }
+    return sprich(text, langs);
+  }
   function sprich(text, langs, opt) {
     langs = langs || ['de-CH', 'de-DE', 'de']; opt = opt || {};
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { tonHinweisStark(); toast('Diese Stimme gibt es auf diesem Gerät nicht.'); return false; }
@@ -579,6 +654,8 @@
     return liste.filter(p => p && p.format === 1 && p.id && Array.isArray(p.karten) && Array.isArray(p.levels));
   }
   async function start() {
+    // v1e: Home-Bildschirm-App erkennen (Massstab 16.2/16.3: volle Höhe, Startinhalt unter iOS-Weichzeichner)
+    try { if (navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches))) document.documentElement.classList.add('standalone'); } catch (e) {}
     grafikEinsetzen();
     bind(); bindLayout();
     STAND = AgoraSpeicher.laden();
@@ -600,6 +677,8 @@
     beantwortet: () => beantwortet,
     ende: () => ENDE,
     pakete: () => PAKETE.map(p => p.id),
+    eingabeElement: () => EIN,
+    feldFokussiert: () => !!EIN && document.activeElement === EIN,
     paket: (id) => JSON.parse(JSON.stringify(PAKETE.find(p => p.id === id))),
     setzeUhr: ms => Agora.setzeUhrVersatz(ms),
     saat: n => Agora.setzeSaat(n),

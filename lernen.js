@@ -160,8 +160,12 @@
   function extrasAnhaengen(items, paket, ts, keys) {
     const pool = keys.filter(k => einheit(paket, k).richtung === 'vor');
     const ex = paket.extras || [];
-    if (ex.includes('paare') && pool.length >= 4) items.push({ art: 'paare', keys: mische(pool).slice(0, 4), extra: true });
-    if (ex.includes('reihenfolge') && pool.length >= 4) items.push({ art: 'reihenfolge', keys: mische(pool).slice(0, Math.min(5, pool.length)), extra: true });
+    // v1e Kyrillisch: Buchstaben und Wortkarten nie gemischt; Reihenfolge nur mit Buchstaben (Wörter haben keine Alphabet-Nummer)
+    const buchst = pool.filter(k => !einheit(paket, k).karte.gruppe), woerter = pool.filter(k => einheit(paket, k).karte.gruppe);
+    const paarPool = woerter.length === 0 ? pool : buchst.length >= 4 ? buchst : woerter;
+    if (ex.includes('paare') && paarPool.length >= 4) items.push({ art: 'paare', keys: mische(paarPool).slice(0, 4), extra: true });
+    const reihePool = pool.filter(k => typeof einheit(paket, k).karte.ord === 'number');
+    if (ex.includes('reihenfolge') && reihePool.length >= 4) items.push({ art: 'reihenfolge', keys: mische(reihePool).slice(0, Math.min(5, reihePool.length)), extra: true });
     if (ex.includes('lueckentext') && paket.lueckentexte && paket.lueckentexte.length) items.push({ art: 'lueckentext', nr: Math.floor(zufall() * paket.lueckentexte.length), extra: true });
     if (ex.includes('gruppieren') && paket.gruppieren) items.push({ art: 'gruppieren', extra: true });
   }
@@ -218,7 +222,8 @@
     return mische([...new Set(k)]).slice(0, 3);
   }
   function andereKarten(paket, karte, n, bevorzugt) {
-    const pool = paket.karten.filter(k => k !== karte);
+    const pool = paket.karten.filter(k => k !== karte && (k.gruppe || '') === (karte.gruppe || '')   // Ablenker nur aus derselben Gruppe (Buchstaben / Wörter)
+      && (k.ablenker !== false || (bevorzugt || []).includes(k.id)));                                  // Ъ/Ь sind kein Laut → nur als gezielter Ablenker
     const erst = (bevorzugt || []).map(id => pool.find(k => k.id === id)).filter(Boolean);
     const rest = mische(pool.filter(k => !erst.includes(k)));
     return erst.concat(rest).slice(0, n);
@@ -242,7 +247,8 @@
       const gross = zufall() < 0.5; a.gross = gross;
       const z = gross ? k.gross : k.klein;
       if (e.richtung === 'vor') {
-        a.anzeige = z; a.frage = r.frage[f.form].replace('{z}', z); a.loesungText = k.name;
+        const fr = k.gruppe === 'wort' && r.frageWort ? r.frageWort : r.frage;
+        a.anzeige = z; a.frage = fr[f.form].replace('{z}', z); a.loesungText = k.name;
         if (f.form === 'auswahl') a.optionen = mische([k.name].concat(andereKarten(paket, k, 3, k.aehnlich.slice(0, 1)).map(x => x.name)));
       } else {
         a.anzeige = null; a.frage = r.frage[f.form].replace('{fall}', fallText(gross)).replace('{name}', k.name);
@@ -571,7 +577,7 @@
   }
 
   /* ---------- Sicherung ---------- */
-  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1d', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
+  function sicherung(stand, now) { return { typ: 'agora-sicherung', format: 1, app: 'v1e', exportiertAm: new Date(now || jetzt()).toISOString(), stand }; }
   function pruefeSicherung(obj) {
     if (!obj || typeof obj !== 'object') return 'Die Datei ist keine Agora-Sicherung.';
     if (obj.typ !== 'agora-sicherung') return 'Die Datei ist keine Agora-Sicherung.';

@@ -1,9 +1,1 @@
-{
- "format": 1,
- "pakete": [
-  "griechisch.json",
-  "flieger.json",
-  "einmaleins.json",
-  "funk.json"
- ]
-}
+{"format": 1, "pakete": ["griechisch.json", "flieger.json", "einmaleins.json", "funk.json", "kyrillisch.json"]}

@@ -28,6 +28,15 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Noto Serif";
+  src: url("fonts/noto-serif-kyrillisch.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0301;
+}
+
 :root {
   --marmor: #FAF7F2;
   --sand: #EDE6DA;
@@ -1085,3 +1094,67 @@ html, body {
 .phone.tastatur.eng #aufgabe[data-form="textHoeren"] #eingabe { height: 40px; min-height: 40px; font-size: 18px; }
 /* v1c: Einführungskarten unter den Zählern */
 .kennengelernt { margin: 10px 0 0; font-size: 13px; font-weight: 500; color: var(--basalt-soft); }
+/* v1e: Eintippfeld ohne Fokus gross und gut antippbar (erster Einstieg ohne Geste); mit Tastatur wie bisher */
+.phone:not(.tastatur) #aufgabe input#eingabe:not(:focus) { height: 60px; font-size: 21px; }
+#aufgabe input#eingabe::placeholder { color: rgba(46, 47, 51, 0.34); font-weight: 500; }
+.antwort-karte { cursor: text; }
+.antwort-karte.zahlfeld { cursor: default; }
+/* v1e: iPhone SE mit Tastatur – Frage im Eintippen einzeilig (z. B. «Wie lautet das Codewort für E?»), damit Prüfen ≥ 8 px über der Tastatur bleibt */
+.phone.tastatur.eng #aufgabe[data-form="eintippen"] .prompt .ask { font-size: 18px; }
+
+/* =========================================================
+   v1e (Massstab 16) – Kyrillisch und zwei iPhone-Anzeigefehler
+   ========================================================= */
+/* 16.2 Band unter «Menü»: iOS startet die Home-Bildschirm-App (black-translucent) um die Statusleiste zu kurz.
+   Wurzel auf den grossen Viewport (100vh), dann vergrössert iOS die App auf volle Höhe. Rest-Streifen (falls iOS ihn
+   trotzdem malt) bekommt den mittleren Ton der App-Unterkante statt hellem Marmor – keine Kante. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body { height: 100vh; min-height: 100vh; }
+  html { background: #EFEBE4; }
+  body { background: transparent; }
+}
+html.standalone, html.standalone body { height: 100vh; min-height: 100vh; }
+html.standalone { background: #EFEBE4; }
+html.standalone body { background: transparent; }
+/* kurze Bildschirme (SE, Mini): App-Unterkante dunkler (Wolken liegen näher) → passender Ton für den Rest-Streifen */
+@media (max-height: 720px) {
+  html.standalone { background: #E5E1DA; }
+}
+@media (display-mode: standalone) and (max-height: 720px), (display-mode: fullscreen) and (max-height: 720px) {
+  html { background: #E5E1DA; }
+}
+/* 16.3 Lorbeerkranz: iOS-Weichzeichner am oberen Rand reicht ~40 pt unter die Statusleiste. Startinhalt beginnt
+   im Standalone-Modus 44 px tiefer (Logo vollständig ausserhalb), Oberkante selbst unverändert. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .screen[data-view="start"] { padding-top: 50px; }
+}
+html.standalone .screen[data-view="start"] { padding-top: 50px; }
+
+/* Kyrillisch: Wortkarten und Rückseite mit Laut, Beispielwort, Ton */
+.glyph-lambda.vorne-glyph.wort { font-size: 60px; line-height: 1.1; letter-spacing: 0.01em; }
+.glyph-lambda.ref.wort { font-size: 40px; }
+.lambda-chip.wort { width: auto; min-width: 120px; padding: 0 22px; font-size: 40px; }
+.phone.tastatur .lambda-chip.wort { font-size: 28px; }
+.ky-zeile { margin: 10px 4px 0; font-size: 14px; line-height: 1.38; font-weight: 500; text-align: center; color: var(--basalt-soft); }
+.ky-zeile b { color: var(--basalt); font-weight: 650; }
+.ky-zeile.beispiel { color: var(--basalt); }
+.ky-zeile.beispiel .el { font-size: 19px; font-weight: 500; }
+.ky-knoepfe { display: flex; gap: 22px; justify-content: center; margin: 12px 0 0; }
+.ky-knoepfe .back-row { font-size: 15px; font-weight: 600; padding: 6px 2px; }
+@media (max-height: 700px) {
+  .ky-zeile { margin-top: 6px; font-size: 13px; }
+  .ky-knoepfe { margin-top: 6px; }
+  .stone-card .glyph-lambda.ref { font-size: 44px; margin-bottom: 6px; }
+}
+/* Umschrift ist klein geschrieben (a, sch, ja): nicht in Cinzel (nur Grossbuchstaben-Formen), sondern Noto Serif */
+.reveal-name.ky { font-family: "Noto Serif", "Noto Sans", serif; font-weight: 600; letter-spacing: 0.02em; text-indent: 0; font-size: 36px; }
+.reveal-name.ky.klein { font-size: 24px; }
+/* Start mit fünf Themen: alle Kacheln ohne Scrollen sichtbar (iPhone 13/14, auch im Standalone-Modus) */
+.themes { gap: 8px; }
+.themes .tile { flex: 0 0 80px; height: 80px; }
+.heute-wrap { margin-bottom: 8px; }
+.heute-wrap .tile { height: 72px; }
+@media (max-height: 700px) {
+  .themes .tile { flex-basis: 72px; height: 72px; }
+  .heute-wrap .tile { height: 66px; }
+}

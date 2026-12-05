@@ -1,0 +1,854 @@
+{
+ "format": 1,
+ "id": "kyrillisch",
+ "kurz": "ky",
+ "titel": "Kyrillisch",
+ "untertitel": "Russisches Alphabet",
+ "farbe": "purpur",
+ "saeule": "gold",
+ "symbol": {
+  "text": "Ж",
+  "art": "el"
+ },
+ "art": "zeichen",
+ "zaehlwort": "Zeichen",
+ "zeitSek": 10,
+ "stimme": [
+  "ru-RU",
+  "ru"
+ ],
+ "richtungen": {
+  "vor": {
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "eintippen"
+    ],
+    [
+     "eintippen"
+    ]
+   ],
+   "frage": {
+    "auswahl": "Wie klingt {z}?",
+    "eintippen": "Wie klingt {z}? (Umschrift)"
+   },
+   "frageWort": {
+    "auswahl": "Wie liest man {z}?",
+    "eintippen": "Wie liest man {z}?"
+   }
+  }
+ },
+ "extras": [
+  "paare",
+  "reihenfolge"
+ ],
+ "quellen": "Umschrift nach Duden (de.wikipedia «Kyrillisches Alphabet», Abschnitt Russisch); Wörter: Wiktionary; Ton: Wikimedia Commons, Cherus, CC BY-SA 3.0",
+ "levels": [
+  {
+   "nr": 1,
+   "typ": "neu",
+   "karten": [
+    "a",
+    "k",
+    "m",
+    "o",
+    "t"
+   ],
+   "label": "А К М О Т",
+   "el": true
+  },
+  {
+   "nr": 2,
+   "typ": "neu",
+   "karten": [
+    "v",
+    "n",
+    "r",
+    "s",
+    "u",
+    "kh",
+    "e"
+   ],
+   "label": "В Н Р С У Х Е",
+   "el": true
+  },
+  {
+   "nr": 3,
+   "typ": "neu",
+   "karten": [
+    "b",
+    "g",
+    "d",
+    "l",
+    "p"
+   ],
+   "label": "Б Г Д Л П",
+   "el": true
+  },
+  {
+   "nr": 4,
+   "typ": "neu",
+   "karten": [
+    "i",
+    "j",
+    "z",
+    "f",
+    "eh"
+   ],
+   "label": "И Й З Ф Э",
+   "el": true
+  },
+  {
+   "nr": 5,
+   "typ": "neu",
+   "karten": [
+    "ya",
+    "yu",
+    "yo",
+    "y"
+   ],
+   "label": "Я Ю Ё Ы",
+   "el": true
+  },
+  {
+   "nr": 6,
+   "typ": "neu",
+   "karten": [
+    "zh",
+    "sh",
+    "shch",
+    "ch",
+    "ts"
+   ],
+   "label": "Ж Ш Щ Ч Ц",
+   "el": true
+  },
+  {
+   "nr": 7,
+   "typ": "neu",
+   "karten": [
+    "hard",
+    "soft"
+   ],
+   "label": "Ъ Ь",
+   "el": true
+  },
+  {
+   "nr": 8,
+   "typ": "neu",
+   "karten": [
+    "w-da",
+    "w-net",
+    "w-priwet",
+    "w-spassibo",
+    "w-choroscho",
+    "w-drug",
+    "w-kniga",
+    "w-moloko",
+    "w-sestra",
+    "w-borschtsch"
+   ],
+   "label": "Ganze Wörter lesen"
+  },
+  {
+   "nr": 9,
+   "typ": "spartaner",
+   "label": "Spartaner-Modus"
+  }
+ ],
+ "karten": [
+  {
+   "id": "a",
+   "gross": "А",
+   "klein": "а",
+   "name": "a",
+   "ord": 1,
+   "aehnlich": [
+    "ya",
+    "o"
+   ],
+   "laut": "«a» wie in «Mann»",
+   "wort": "арбуз",
+   "wortUmschrift": "arbus",
+   "wortDe": "Wassermelone",
+   "audio": "assets/ton/ky/01.m4a"
+  },
+  {
+   "id": "b",
+   "gross": "Б",
+   "klein": "б",
+   "name": "b",
+   "ord": 2,
+   "aehnlich": [
+    "v",
+    "p"
+   ],
+   "laut": "«b» wie in «Ball»",
+   "wort": "банан",
+   "wortUmschrift": "banan",
+   "wortDe": "Banane",
+   "audio": "assets/ton/ky/02.m4a"
+  },
+  {
+   "id": "v",
+   "gross": "В",
+   "klein": "в",
+   "name": "w",
+   "ord": 3,
+   "aehnlich": [
+    "b",
+    "f"
+   ],
+   "laut": "«w» wie in «Wasser»",
+   "wort": "вода",
+   "wortUmschrift": "woda",
+   "wortDe": "Wasser",
+   "audio": "assets/ton/ky/03.m4a",
+   "auch": [
+    "v"
+   ]
+  },
+  {
+   "id": "g",
+   "gross": "Г",
+   "klein": "г",
+   "name": "g",
+   "ord": 4,
+   "aehnlich": [
+    "kh",
+    "k"
+   ],
+   "laut": "«g» wie in «Gast», immer hart",
+   "wort": "гора",
+   "wortUmschrift": "gora",
+   "wortDe": "Berg",
+   "audio": "assets/ton/ky/04.m4a"
+  },
+  {
+   "id": "d",
+   "gross": "Д",
+   "klein": "д",
+   "name": "d",
+   "ord": 5,
+   "aehnlich": [
+    "t",
+    "b"
+   ],
+   "laut": "«d» wie in «Dach»",
+   "wort": "дом",
+   "wortUmschrift": "dom",
+   "wortDe": "Haus",
+   "audio": "assets/ton/ky/05.m4a"
+  },
+  {
+   "id": "e",
+   "gross": "Е",
+   "klein": "е",
+   "name": "je",
+   "ord": 6,
+   "aehnlich": [
+    "eh",
+    "yo"
+   ],
+   "laut": "«je» wie in «jetzt»; nach Konsonant «e», der Konsonant davor wird weich",
+   "wort": "еда",
+   "wortUmschrift": "jeda",
+   "wortDe": "Essen",
+   "audio": "assets/ton/ky/06.m4a"
+  },
+  {
+   "id": "yo",
+   "gross": "Ё",
+   "klein": "ё",
+   "name": "jo",
+   "ord": 7,
+   "aehnlich": [
+    "yu",
+    "o"
+   ],
+   "laut": "«jo» wie in «Joghurt», immer betont",
+   "wort": "ёж",
+   "wortUmschrift": "josch",
+   "wortDe": "Igel",
+   "audio": "assets/ton/ky/07.m4a"
+  },
+  {
+   "id": "zh",
+   "gross": "Ж",
+   "klein": "ж",
+   "name": "sch (stimmhaft)",
+   "ord": 8,
+   "aehnlich": [
+    "sh",
+    "z"
+   ],
+   "laut": "«sch» wie in «Journal», stimmhaft (summend)",
+   "wort": "жук",
+   "wortUmschrift": "schuk",
+   "wortDe": "Käfer",
+   "audio": "assets/ton/ky/08.m4a",
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ]
+   ]
+  },
+  {
+   "id": "z",
+   "gross": "З",
+   "klein": "з",
+   "name": "s (stimmhaft)",
+   "ord": 9,
+   "aehnlich": [
+    "s",
+    "zh"
+   ],
+   "laut": "«s», stimmhaft (summend) wie in französisch «zéro»",
+   "wort": "зонт",
+   "wortUmschrift": "sont",
+   "wortDe": "Schirm",
+   "audio": "assets/ton/ky/09.m4a",
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ]
+   ]
+  },
+  {
+   "id": "i",
+   "gross": "И",
+   "klein": "и",
+   "name": "i",
+   "ord": 10,
+   "aehnlich": [
+    "y",
+    "j"
+   ],
+   "laut": "«i» wie in «Igel»",
+   "wort": "игра",
+   "wortUmschrift": "igra",
+   "wortDe": "Spiel",
+   "audio": "assets/ton/ky/10.m4a"
+  },
+  {
+   "id": "j",
+   "gross": "Й",
+   "klein": "й",
+   "name": "j (kurzes i)",
+   "ord": 11,
+   "aehnlich": [
+    "i",
+    "y"
+   ],
+   "laut": "«j» wie in «Jacke», kurz wie ein halbes «i»",
+   "wort": "йогурт",
+   "wortUmschrift": "jogurt",
+   "wortDe": "Joghurt",
+   "audio": "assets/ton/ky/11.m4a",
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ]
+   ]
+  },
+  {
+   "id": "k",
+   "gross": "К",
+   "klein": "к",
+   "name": "k",
+   "ord": 12,
+   "aehnlich": [
+    "kh",
+    "g"
+   ],
+   "laut": "«k» wie in «Kamm», ohne Hauch",
+   "wort": "кот",
+   "wortUmschrift": "kot",
+   "wortDe": "Kater",
+   "audio": "assets/ton/ky/12.m4a"
+  },
+  {
+   "id": "l",
+   "gross": "Л",
+   "klein": "л",
+   "name": "l",
+   "ord": 13,
+   "aehnlich": [
+    "m",
+    "ya"
+   ],
+   "laut": "«l», dunkler als im Deutschen (wie englisch «ball»)",
+   "wort": "лампа",
+   "wortUmschrift": "lampa",
+   "wortDe": "Lampe",
+   "audio": "assets/ton/ky/13.m4a"
+  },
+  {
+   "id": "m",
+   "gross": "М",
+   "klein": "м",
+   "name": "m",
+   "ord": 14,
+   "aehnlich": [
+    "t",
+    "n"
+   ],
+   "laut": "«m» wie in «Mama»",
+   "wort": "мама",
+   "wortUmschrift": "mama",
+   "wortDe": "Mama",
+   "audio": "assets/ton/ky/14.m4a"
+  },
+  {
+   "id": "n",
+   "gross": "Н",
+   "klein": "н",
+   "name": "n",
+   "ord": 15,
+   "aehnlich": [
+    "p",
+    "m"
+   ],
+   "laut": "«n» wie in «Nase» – sieht aus wie H, klingt aber wie n",
+   "wort": "нос",
+   "wortUmschrift": "nos",
+   "wortDe": "Nase",
+   "audio": "assets/ton/ky/15.m4a"
+  },
+  {
+   "id": "o",
+   "gross": "О",
+   "klein": "о",
+   "name": "o",
+   "ord": 16,
+   "aehnlich": [
+    "a",
+    "yo"
+   ],
+   "laut": "«o» wie in «Ort» (betont); unbetont eher wie «a»",
+   "wort": "окно",
+   "wortUmschrift": "okno",
+   "wortDe": "Fenster",
+   "audio": "assets/ton/ky/16.m4a"
+  },
+  {
+   "id": "p",
+   "gross": "П",
+   "klein": "п",
+   "name": "p",
+   "ord": 17,
+   "aehnlich": [
+    "n",
+    "r"
+   ],
+   "laut": "«p» wie in «Papa», ohne Hauch",
+   "wort": "папа",
+   "wortUmschrift": "papa",
+   "wortDe": "Papa",
+   "audio": "assets/ton/ky/17.m4a"
+  },
+  {
+   "id": "r",
+   "gross": "Р",
+   "klein": "р",
+   "name": "r",
+   "ord": 18,
+   "aehnlich": [
+    "p",
+    "ya"
+   ],
+   "laut": "«r», mit der Zungenspitze gerollt – sieht aus wie P, klingt aber wie r",
+   "wort": "рука",
+   "wortUmschrift": "ruka",
+   "wortDe": "Hand, Arm",
+   "audio": "assets/ton/ky/18.m4a"
+  },
+  {
+   "id": "s",
+   "gross": "С",
+   "klein": "с",
+   "name": "s",
+   "ord": 19,
+   "aehnlich": [
+    "k",
+    "z"
+   ],
+   "laut": "«s», stimmlos wie in «Haus» – sieht aus wie C, klingt aber wie s",
+   "wort": "сок",
+   "wortUmschrift": "sok",
+   "wortDe": "Saft",
+   "audio": "assets/ton/ky/19.m4a"
+  },
+  {
+   "id": "t",
+   "gross": "Т",
+   "klein": "т",
+   "name": "t",
+   "ord": 20,
+   "aehnlich": [
+    "d",
+    "m"
+   ],
+   "laut": "«t» wie in «Tante», ohne Hauch",
+   "wort": "торт",
+   "wortUmschrift": "tort",
+   "wortDe": "Torte",
+   "audio": "assets/ton/ky/20.m4a"
+  },
+  {
+   "id": "u",
+   "gross": "У",
+   "klein": "у",
+   "name": "u",
+   "ord": 21,
+   "aehnlich": [
+    "y",
+    "yu"
+   ],
+   "laut": "«u» wie in «gut» – sieht aus wie y, klingt aber wie u",
+   "wort": "утро",
+   "wortUmschrift": "utro",
+   "wortDe": "Morgen",
+   "audio": "assets/ton/ky/21.m4a"
+  },
+  {
+   "id": "f",
+   "gross": "Ф",
+   "klein": "ф",
+   "name": "f",
+   "ord": 22,
+   "aehnlich": [
+    "v",
+    "kh"
+   ],
+   "laut": "«f» wie in «Fisch»",
+   "wort": "флаг",
+   "wortUmschrift": "flag",
+   "wortDe": "Fahne, Flagge",
+   "audio": "assets/ton/ky/22.m4a"
+  },
+  {
+   "id": "kh",
+   "gross": "Х",
+   "klein": "х",
+   "name": "ch",
+   "ord": 23,
+   "aehnlich": [
+    "k",
+    "zh"
+   ],
+   "laut": "«ch» wie in «Bach» – sieht aus wie X, klingt aber wie ch",
+   "wort": "хлеб",
+   "wortUmschrift": "chleb",
+   "wortDe": "Brot",
+   "audio": "assets/ton/ky/23.m4a",
+   "auch": [
+    "kh"
+   ]
+  },
+  {
+   "id": "ts",
+   "gross": "Ц",
+   "klein": "ц",
+   "name": "z",
+   "ord": 24,
+   "aehnlich": [
+    "ch",
+    "s"
+   ],
+   "laut": "«z» wie in «Zahn»",
+   "wort": "цирк",
+   "wortUmschrift": "zirk",
+   "wortDe": "Zirkus",
+   "audio": "assets/ton/ky/24.m4a",
+   "auch": [
+    "ts"
+   ]
+  },
+  {
+   "id": "ch",
+   "gross": "Ч",
+   "klein": "ч",
+   "name": "tsch",
+   "ord": 25,
+   "aehnlich": [
+    "ts",
+    "sh"
+   ],
+   "laut": "«tsch» wie in «tschüss», weich",
+   "wort": "чай",
+   "wortUmschrift": "tschai",
+   "wortDe": "Tee",
+   "audio": "assets/ton/ky/25.m4a"
+  },
+  {
+   "id": "sh",
+   "gross": "Ш",
+   "klein": "ш",
+   "name": "sch",
+   "ord": 26,
+   "aehnlich": [
+    "zh",
+    "shch"
+   ],
+   "laut": "«sch» wie in «Schule», stimmlos und hart",
+   "wort": "школа",
+   "wortUmschrift": "schkola",
+   "wortDe": "Schule",
+   "audio": "assets/ton/ky/26.m4a"
+  },
+  {
+   "id": "shch",
+   "gross": "Щ",
+   "klein": "щ",
+   "name": "schtsch",
+   "ord": 27,
+   "aehnlich": [
+    "sh",
+    "ch"
+   ],
+   "laut": "«schtsch», heute meist ein langes, weiches «sch»",
+   "wort": "щука",
+   "wortUmschrift": "schtschuka",
+   "wortDe": "Hecht",
+   "audio": "assets/ton/ky/27.m4a",
+   "auch": [
+    "stsch"
+   ]
+  },
+  {
+   "id": "hard", "ablenker": false,
+   "gross": "Ъ",
+   "klein": "ъ",
+   "name": "Härtezeichen",
+   "ord": 28,
+   "aehnlich": [
+    "soft",
+    "y"
+   ],
+   "laut": "kein eigener Laut: trennt, kurze Pause vor «je», «jo», «ju», «ja»",
+   "wort": "подъезд",
+   "wortUmschrift": "podjesd",
+   "wortDe": "Hauseingang",
+   "audio": "assets/ton/ky/28.m4a",
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ]
+   ]
+  },
+  {
+   "id": "y",
+   "gross": "Ы",
+   "klein": "ы",
+   "name": "y",
+   "ord": 29,
+   "aehnlich": [
+    "i",
+    "u"
+   ],
+   "laut": "«y»: dumpfes «i» ohne deutsches Gegenstück – «i» sagen, Zunge zurückziehen",
+   "wort": "сыр",
+   "wortUmschrift": "syr",
+   "wortDe": "Käse",
+   "audio": "assets/ton/ky/29.m4a"
+  },
+  {
+   "id": "soft", "ablenker": false,
+   "gross": "Ь",
+   "klein": "ь",
+   "name": "Weichheitszeichen",
+   "ord": 30,
+   "aehnlich": [
+    "hard",
+    "b"
+   ],
+   "laut": "kein eigener Laut: macht den Konsonanten davor weich",
+   "wort": "соль",
+   "wortUmschrift": "sol",
+   "wortDe": "Salz",
+   "audio": "assets/ton/ky/30.m4a",
+   "leiter": [
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ],
+    [
+     "auswahl"
+    ]
+   ]
+  },
+  {
+   "id": "eh",
+   "gross": "Э",
+   "klein": "э",
+   "name": "e",
+   "ord": 31,
+   "aehnlich": [
+    "e",
+    "yu"
+   ],
+   "laut": "«e» wie in «Ende»",
+   "wort": "это",
+   "wortUmschrift": "eto",
+   "wortDe": "das, dies",
+   "audio": "assets/ton/ky/31.m4a"
+  },
+  {
+   "id": "yu",
+   "gross": "Ю",
+   "klein": "ю",
+   "name": "ju",
+   "ord": 32,
+   "aehnlich": [
+    "u",
+    "ya"
+   ],
+   "laut": "«ju» wie in «Jubel»",
+   "wort": "юбка",
+   "wortUmschrift": "jubka",
+   "wortDe": "Rock (Kleid)",
+   "audio": "assets/ton/ky/32.m4a"
+  },
+  {
+   "id": "ya",
+   "gross": "Я",
+   "klein": "я",
+   "name": "ja",
+   "ord": 33,
+   "aehnlich": [
+    "a",
+    "yu"
+   ],
+   "laut": "«ja» wie in «Jacke»",
+   "wort": "яблоко",
+   "wortUmschrift": "jabloko",
+   "wortDe": "Apfel",
+   "audio": "assets/ton/ky/33.m4a"
+  },
+  {
+   "id": "w-da",
+   "gruppe": "wort",
+   "gross": "ДА",
+   "klein": "да",
+   "name": "da",
+   "aehnlich": [],
+   "wortDe": "ja"
+  },
+  {
+   "id": "w-net",
+   "gruppe": "wort",
+   "gross": "НЕТ",
+   "klein": "нет",
+   "name": "net",
+   "aehnlich": [],
+   "wortDe": "nein"
+  },
+  {
+   "id": "w-priwet",
+   "gruppe": "wort",
+   "gross": "ПРИВЕТ",
+   "klein": "привет",
+   "name": "priwet",
+   "aehnlich": [],
+   "wortDe": "hallo",
+   "auch": [
+    "privet"
+   ]
+  },
+  {
+   "id": "w-spassibo",
+   "gruppe": "wort",
+   "gross": "СПАСИБО",
+   "klein": "спасибо",
+   "name": "spassibo",
+   "aehnlich": [],
+   "wortDe": "danke",
+   "auch": [
+    "spasibo"
+   ]
+  },
+  {
+   "id": "w-choroscho",
+   "gruppe": "wort",
+   "gross": "ХОРОШО",
+   "klein": "хорошо",
+   "name": "choroscho",
+   "aehnlich": [],
+   "wortDe": "gut"
+  },
+  {
+   "id": "w-drug",
+   "gruppe": "wort",
+   "gross": "ДРУГ",
+   "klein": "друг",
+   "name": "drug",
+   "aehnlich": [],
+   "wortDe": "Freund"
+  },
+  {
+   "id": "w-kniga",
+   "gruppe": "wort",
+   "gross": "КНИГА",
+   "klein": "книга",
+   "name": "kniga",
+   "aehnlich": [],
+   "wortDe": "Buch"
+  },
+  {
+   "id": "w-moloko",
+   "gruppe": "wort",
+   "gross": "МОЛОКО",
+   "klein": "молоко",
+   "name": "moloko",
+   "aehnlich": [],
+   "wortDe": "Milch"
+  },
+  {
+   "id": "w-sestra",
+   "gruppe": "wort",
+   "gross": "СЕСТРА",
+   "klein": "сестра",
+   "name": "sestra",
+   "aehnlich": [],
+   "wortDe": "Schwester"
+  },
+  {
+   "id": "w-borschtsch",
+   "gruppe": "wort",
+   "gross": "БОРЩ",
+   "klein": "борщ",
+   "name": "borschtsch",
+   "aehnlich": [],
+   "wortDe": "Borschtsch (Randensuppe)"
+  }
+ ]
+}
